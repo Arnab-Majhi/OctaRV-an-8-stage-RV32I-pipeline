@@ -30,3 +30,15 @@ module if1_stage #(
     output     [31:0] bp_tgt
 );
     wire bp_uncond;
+
+    assign bp_taken = (BP_EN != 0) && bp_hit && (bp_uncond || bp_ctr[1]);
+    wire [31:0] pc_pred = bp_taken ? bp_tgt : pc_if1 + 32'd4;
+
+    always @(posedge clk) begin
+        if (rst_p)            pc_if1 <= RESET_PC;
+        else if (!gstall) begin
+            if (redirect)     pc_if1 <= redirect_pc;    // mispredict: go to the right place
+            else if (if1_adv) pc_if1 <= pc_pred;        // follow the prediction
+        end                                             // otherwise hold
+    end
+endmodule
