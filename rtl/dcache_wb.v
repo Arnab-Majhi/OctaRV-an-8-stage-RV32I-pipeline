@@ -69,3 +69,23 @@ module dcache_wb #(
 
     wire miss = valid && (load || store) && !hit;
     assign stall = miss;
+
+ // ---- data array: port A reads (MEM1 address, or victim words while
+    //      evicting), port B writes (store hits, refill beats) -------------
+    (* ram_style = "block" *) reg [31:0] data [0:LINES*4-1];
+    reg  [31:0]   dout;
+    wire [IW+1:0] raddr = (st == S_EVRD) ? {f_idx, vcnt[1:0]} : {idx, addr[3:2]};
+    wire          fill  = (st == S_RF) && mrvalid;
+    assign refill_done = fill && (f_word == 2'd3);
+    wire [IW+1:0] waddr = fill ? {f_idx, f_word} : {idx, addr[3:2]};
+    wire [31:0]   wdat  = fill ? mrdata : wdata;
+    wire [ 3:0]   wen   = fill ? 4'hF : (st_hit ? wstrb : 4'h0);
+
+    always @(posedge clk) begin
+        if (wen[0]) data[waddr][ 7: 0] <= wdat[ 7: 0];
+        if (wen[1]) data[waddr][15: 8] <= wdat[15: 8];
+        if (wen[2]) data[waddr][23:16] <= wdat[23:16];
+        if (wen[3]) data[waddr][31:24] <= wdat[31:24];
+        dout <= data[raddr];
+    end
+
