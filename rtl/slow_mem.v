@@ -63,3 +63,33 @@ module slow_mem #(
         if (rd) rdata <= mem[wa];
     end
 
+    always @(posedge clk) begin
+        rvalid <= 1'b0;
+        wack   <= 1'b0;
+        if (!rst_n) begin
+            active <= 1'b0;
+        end else if (!active) begin
+            if (req) begin
+                active <= 1'b1;
+                cnt    <= LATENCY - 1;
+                we_q   <= we;
+                wa     <= line ? {addr[AW-1:4], 2'b00} : addr[AW-1:2];
+                last   <= line ? 2'd3 : 2'd0;
+                beat   <= 2'd0;
+                wl     <= wline;
+                wd     <= wdata;
+                ws     <= wstrb;
+            end
+        end else if (cnt != 8'd0) begin
+            cnt <= cnt - 8'd1;
+        end else begin                              // one word per cycle
+            if (!we_q) rvalid <= 1'b1;
+            if (beat == last) begin
+                active <= 1'b0;
+                if (we_q) wack <= 1'b1;
+            end
+            beat <= beat + 2'd1;
+            wa   <= wa + 1'b1;
+        end
+    end
+endmodule
