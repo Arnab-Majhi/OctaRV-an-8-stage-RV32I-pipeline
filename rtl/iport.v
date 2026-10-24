@@ -40,3 +40,54 @@ module iport_tcm #(
     assign instr = held ? hold : dout;
     assign stall = 1'b0;
 endmodule
+
+// -------------------------------------------------------------------------
+// Uncached instruction port: every fetch is a single-word main-memory read
+// -------------------------------------------------------------------------
+module iport_unc #(
+    parameter AW = 14
+)(
+    input             clk,
+    input             rst_n,
+    input      [31:0] pc,
+    input             adv,
+    input             redirect,
+    output            stall,
+    output     [31:0] instr,
+    output reg        mreq,
+    output reg [31:0] maddr,
+    input             mrvalid,
+    input      [31:0] mrdata
+);
+    reg        bvalid, busy;
+    reg [31:0] baddr, bdata, qaddr, instr_q;
+
+    wire bhit = bvalid && (baddr[AW-1:2] == pc[AW-1:2]);
+
+    always @(posedge clk) begin
+        mreq <= 1'b0;
+        if (!rst_n) begin
+            bvalid <= 1'b0;
+            busy   <= 1'b0;
+        end else begin
+            if (adv) bvalid <= 1'b0;              // word consumed
+            if (!busy && !bhit && !redirect) begin
+                mreq  <= 1'b1;
+                maddr <= pc;
+                qaddr <= pc;
+                busy  <= 1'b1;
+            end
+            if (busy && mrvalid) begin
+                busy   <= 1'b0;
+                bvalid <= 1'b1;
+                baddr  <= qaddr;
+                bdata  <= mrdata;
+            end
+        end
+    end
+
+    always @(posedge clk) if (adv) instr_q <= bdata;
+
+    assign stall = !bhit;
+    assign instr = instr_q;
+endmodule
