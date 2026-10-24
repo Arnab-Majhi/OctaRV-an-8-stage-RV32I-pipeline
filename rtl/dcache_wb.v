@@ -1,0 +1,71 @@
+`timescale 1ns/1ps
+// -------------------------------------------------------------------------
+// L1 data cache, write-back + write-allocate (default D-cache)
+//   direct-mapped, 16-byte lines, LINES lines
+//   tags/valid/dirty checked in MEM1 (LUTRAM + flops), data in block RAM
+//   load or store miss -> (write back the dirty victim line as one 4-word
+//   burst) -> refill the line -> the access then hits
+//   stores that hit only update the cache and set the dirty bit
+// Same core-side interface as dcache (write-through).
+// -------------------------------------------------------------------------
+module dcache_wb #(
+    parameter AW    = 14,
+    parameter LINES = 64
+)(
+    input              clk,
+    input              rst_n,
+    input              valid,
+    input              load,
+    input              store,
+    input       [31:0] addr,
+    input       [31:0] wdata,
+    input       [ 3:0] wstrb,
+    input              adv,
+    input       [31:0] next_addr,            // EX2 address = next MEM1 access
+    output             stall,
+    output      [31:0] rdata,
+    // main memory
+    output reg         mreq,
+    output reg         mwe,
+    output reg         mline,
+    output reg  [31:0] maddr,
+    output reg [127:0] mwline,
+    input              mrvalid,
+    input       [31:0] mrdata,
+    input              mwack,
+    // events
+    output             ev_access,
+    output             ev_miss,
+    output             ev_wb                 // dirty line written back
+);
+    localparam IW = $clog2(LINES);
+    localparam TW = AW - IW - 4;
+
+    wire [IW-1:0] idx = addr[IW+3:4];
+    wire [TW-1:0] tag = addr[AW-1:IW+4];
+
+    (* ram_style = "distributed" *) reg [TW-1:0] tags [0:LINES-1];
+    reg  [LINES-1:0] lvalid, dirty;
+
+    localparam S_IDLE = 2'd0, S_EVRD = 2'd1, S_EVWR = 2'd2, S_RF = 2'd3;
+    reg  [1:0]    st;
+
+    // Tag lookup one stage early (timing): the access now in EX2 is looked up
+    // and the result registered as it moves into MEM1, so the MEM1 stall
+    // (which reaches every pipeline register) starts at a flip-flop.
+    // Tags only change while MEM1 is stalled on a miss, and the lookup is
+    // captured on the next advance, so it always sees the current tags; the
+    // refill of the MEM1 line itself sets the flag directly.
+    wire [IW-1:0] nidx = next_addr[IW+3:4];
+    wire [TW-1:0] ntag = next_addr[AW-1:IW+4];
+    wire          nhit = lvalid[nidx] && (tags[nidx] == ntag);
+    reg           hit;
+    wire          refill_done;
+    always @(posedge clk) begin
+        if (!rst_n)           hit <= 1'b0;
+        else if (adv)         hit <= nhit;
+        else if (refill_done) hit <= 1'b1;
+    end
+
+    wire miss = valid && (load || store) && !hit;
+    assign stall = miss;
