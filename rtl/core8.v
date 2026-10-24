@@ -77,6 +77,18 @@ module core8 #(
 );
 
 // =========================================================================
+// Register-file init after reset (LUTRAM has no reset: write x0..x31 = 0)
+// =========================================================================
+reg  [5:0] init_cnt;
+wire       init_busy = !init_cnt[5];
+always @(posedge clk) begin
+    if (!rst_n)          init_cnt <= 6'd0;
+    else if (init_busy)  init_cnt <= init_cnt + 6'd1;
+end
+assign running = !init_busy;
+
+wire rst_p = !rst_n || init_busy;           // pipeline held in reset during init
+// =========================================================================
 // Wires between the stages (named like the pipeline registers they carry)
 // =========================================================================
 // IF1
