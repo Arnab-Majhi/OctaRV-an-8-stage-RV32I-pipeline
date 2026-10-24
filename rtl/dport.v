@@ -52,3 +52,63 @@ module dport_tcm #(
     assign rdata = held ? hold : dout;
     assign stall = 1'b0;
 endmodule
+
+
+// -------------------------------------------------------------------------
+// Uncached data port: every load/store waits for main memory
+// -------------------------------------------------------------------------
+module dport_unc #(
+    parameter AW = 14
+)(
+    input             clk,
+    input             rst_n,
+    input             valid,
+    input             load,
+    input             store,
+    input      [31:0] addr,
+    input      [31:0] wdata,
+    input      [ 3:0] wstrb,
+    input             adv,
+    output            stall,
+    output     [31:0] rdata,
+    output reg        mreq,
+    output reg        mwe,
+    output reg [31:0] maddr,
+    output reg [31:0] mwdata,
+    output reg [ 3:0] mwstrb,
+    input             mrvalid,
+    input      [31:0] mrdata,
+    input             mwack
+);
+    wire want = valid && (load || store);
+    reg  done, busy;
+    reg  [31:0] rd_q, out_q;
+
+    assign stall = want && !done;
+
+    always @(posedge clk) begin
+        mreq <= 1'b0;
+        if (!rst_n) begin
+            done <= 1'b0;
+            busy <= 1'b0;
+        end else begin
+            if (adv) done <= 1'b0;
+            if (!busy && want && !done) begin
+                busy   <= 1'b1;
+                mreq   <= 1'b1;
+                mwe    <= store;
+                maddr  <= addr;
+                mwdata <= wdata;
+                mwstrb <= wstrb;
+            end
+            if (busy && (mrvalid || mwack)) begin
+                busy <= 1'b0;
+                done <= 1'b1;
+                if (mrvalid) rd_q <= mrdata;
+            end
+        end
+    end
+
+    always @(posedge clk) if (adv) out_q <= rd_q;
+    assign rdata = out_q;
+endmodule
