@@ -105,3 +105,22 @@ module soc8 #(
         assign ic_acc = if1_adv;  assign ic_miss = 1'b0;
         assign dc_acc = m1_valid && (m1_load || m1_store) && m1_adv;
         assign dc_miss = 1'b0;  assign dc_wb = 1'b0;
+// ---------------------------------------------------------------------
+    // debug / demo status
+    // ---------------------------------------------------------------------
+    assign dbg_pc         = if1_pc;
+    assign dbg_running    = running;
+    assign dbg_taken      = ev_taken;
+    assign dbg_pred_taken = ev_pred_taken;
+    assign dbg_ctrl       = ev_ctrl;
+    assign dbg_mispredict = ev_mispredict;
+    assign dbg_lu_stall   = ev_lu_stall;
+    assign dbg_i_stall    = ev_i_stall;
+    assign dbg_d_stall    = ev_d_stall;
+    assign dbg_d_access   = dc_acc;
+    assign dbg_d_miss     = dc_miss;
+    assign dbg_i_miss     = ic_miss;
+    assign dbg_st         = m1_valid && m1_store && m1_adv;
+    assign dbg_st_addr    = m1_addr;
+    assign dbg_st_data    = m1_wdata;
+endmodule
