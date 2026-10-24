@@ -90,3 +90,18 @@ module soc8 #(
     );
 
     wire ic_acc, ic_miss, dc_acc, dc_miss, dc_wb;
+
+ // ---------------------------------------------------------------------
+    // memory system
+    // ---------------------------------------------------------------------
+    generate if (MEM_MODE == 0) begin : g_tcm
+        iport_tcm #(.AW(AW), .HEX(IMEM_HEX)) u_ip (
+            .clk(clk), .rst_n(rst_n), .pc(if1_pc), .adv(if1_adv),
+            .stall(i_stall), .instr(if2_instr));
+        dport_tcm #(.AW(AW), .HEX(DMEM_HEX)) u_dp (
+            .clk(clk), .rst_n(rst_n), .valid(m1_valid), .load(m1_load),
+            .store(m1_store), .addr(m1_addr), .wdata(m1_wdata), .wstrb(m1_wstrb),
+            .adv(m1_adv), .stall(d_stall), .rdata(m2_rdata));
+        assign ic_acc = if1_adv;  assign ic_miss = 1'b0;
+        assign dc_acc = m1_valid && (m1_load || m1_store) && m1_adv;
+        assign dc_miss = 1'b0;  assign dc_wb = 1'b0;
