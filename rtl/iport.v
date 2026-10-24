@@ -41,6 +41,51 @@ module iport_tcm #(
     assign stall = 1'b0;
 endmodule
 
+
+// -------------------------------------------------------------------------
+// L1 instruction cache: direct-mapped, 16-byte lines, LINES lines.
+// Tags in LUTRAM (checked in IF1), data in block RAM (read at IF1->IF2).
+// -------------------------------------------------------------------------
+module icache #(
+    parameter AW    = 14,
+    parameter LINES = 64
+)(
+    input             clk,
+    input             rst_n,
+    input      [31:0] pc,
+    input             adv,
+    input             redirect,
+    output            stall,
+    output     [31:0] instr,
+    // main memory
+    output reg        mreq,
+    output reg [31:0] maddr,
+    input             mrvalid,
+    input      [31:0] mrdata,
+    // events
+    output            ev_access,
+    output            ev_miss
+);
+    localparam IW = $clog2(LINES);
+    localparam TW = AW - IW - 4;
+
+    wire [IW-1:0] idx = pc[IW+3:4];
+    wire [TW-1:0] tag = pc[AW-1:IW+4];
+
+    (* ram_style = "distributed" *) reg [TW-1:0] tags [0:LINES-1];
+    reg  [LINES-1:0] valid;
+    wire hit = valid[idx] && (tags[idx] == tag);
+
+    (* ram_style = "block" *) reg [31:0] data [0:LINES*4-1];
+    reg  [31:0] dout;
+
+    // refill state
+    reg          busy;
+    reg [IW-1:0] f_idx;
+    reg [TW-1:0] f_tag;
+    reg [ 1:0]   f_word;
+
+
 // -------------------------------------------------------------------------
 // Uncached instruction port: every fetch is a single-word main-memory read
 // -------------------------------------------------------------------------
