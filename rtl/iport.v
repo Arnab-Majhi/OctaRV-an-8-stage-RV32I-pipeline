@@ -85,6 +85,51 @@ module icache #(
     reg [TW-1:0] f_tag;
     reg [ 1:0]   f_word;
 
+    always @(posedge clk) begin
+        if (busy && mrvalid) data[{f_idx, f_word}] <= mrdata;
+        dout <= data[{idx, pc[3:2]}];
+    end
+
+    wire start = !busy && !hit && !redirect;
+
+    always @(posedge clk) begin
+        mreq <= 1'b0;
+        if (!rst_n) begin
+            busy  <= 1'b0;
+            valid <= {LINES{1'b0}};
+        end else if (start) begin
+            busy       <= 1'b1;
+            mreq       <= 1'b1;
+            maddr      <= {pc[31:4], 4'h0};
+            f_idx      <= idx;
+            f_tag      <= tag;
+            f_word     <= 2'd0;
+            valid[idx] <= 1'b0;              // line is being overwritten
+        end else if (busy && mrvalid) begin
+            f_word <= f_word + 2'd1;
+            if (f_word == 2'd3) begin
+                busy         <= 1'b0;
+                valid[f_idx] <= 1'b1;
+            end
+        end
+    end
+
+    always @(posedge clk)
+        if (busy && mrvalid && f_word == 2'd3) tags[f_idx] <= f_tag;
+
+    reg [31:0] hold;
+    reg        held;
+    always @(posedge clk) begin
+        if (!rst_n || adv) held <= 1'b0;
+        else if (!held) begin hold <= dout; held <= 1'b1; end
+    end
+
+    assign instr     = held ? hold : dout;
+    assign stall     = !hit;
+    assign ev_access = adv;
+    assign ev_miss   = start && rst_n;
+endmodule
+
 
 // -------------------------------------------------------------------------
 // Uncached instruction port: every fetch is a single-word main-memory read
