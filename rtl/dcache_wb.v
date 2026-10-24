@@ -101,4 +101,28 @@ module dcache_wb #(
     always @(posedge clk)
         if (fill && f_word == 2'd3) tags[f_idx] <= f_tag;
 
- 
+    always @(posedge clk) begin
+        mreq <= 1'b0;
+        if (!rst_n) begin
+            st     <= S_IDLE;
+            lvalid <= {LINES{1'b0}};
+            dirty  <= {LINES{1'b0}};
+        end else begin
+            if (st_hit) dirty[idx] <= 1'b1;
+            case (st)
+                S_IDLE: if (start) begin
+                    f_idx  <= idx;
+                    f_tag  <= tag;
+                    f_word <= 2'd0;
+                    if (lvalid[idx] && dirty[idx]) begin
+                        st    <= S_EVRD;                 // write the victim back first
+                        v_tag <= tags[idx];
+                        vcnt  <= 3'd0;
+                    end else begin
+                        st          <= S_RF;
+                        mreq        <= 1'b1;
+                        mwe         <= 1'b0;
+                        mline       <= 1'b1;
+                        maddr       <= {addr[31:4], 4'h0};
+                        lvalid[idx] <= 1'b0;
+                    end
