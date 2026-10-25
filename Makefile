@@ -71,3 +71,39 @@ help:
 	@echo "  make boardsim PROG=lab_addition LAB=1   simulate that lab-style build"
 	@echo "  make tables          rebuild results/RESULTS.md from the CSV files"
 	@echo "  make clean           delete simulation outputs (keeps programs and the bitstream)"
+
+programs:
+	bash sw/build.sh
+
+# --- one program --------------------------------------------------------
+$(PROGRAMS):
+	@bash sim/run_sim.sh -c "$(CFG)" -p "$@" -o "$(CURDIR)/build/make_sim.csv"
+
+sim:
+	@bash sim/run_sim.sh -c "$(CFG)" -p "$(PROG)" -o "$(CURDIR)/build/make_sim.csv"
+
+# short names of the 3-stage Makefile
+addition:  code_addition
+sort:      code_sort
+negative:  code_negative
+xor:       xor_test
+
+all-progs:
+	@bash sim/run_sim.sh -c "$(CFG)" -p "$(PROGRAMS)" -o "$(CURDIR)/build/make_sim.csv"
+
+# --- pipeline trace -----------------------------------------------------
+trace:
+	@bash sim/run_sim.sh -c "trace=$(GEN_$(CFG)),TRACE=1" -p "$(PROG)" -w simtrace -o "$(CURDIR)/build/make_trace.csv" > /dev/null
+	@cd build/simtrace && cp "../progs/$(PROG)/imem.hex" "../progs/$(PROG)/dmem.hex" . && \
+	  PATH="$$PATH:$(VIVADO_BIN)" xsim snap_trace -R | grep " IF1 " | head -n $(LINES)
+
+# --- regression and baseline --------------------------------------------
+regress:
+	@bash sim/run_sim.sh -o "$(CURDIR)/build/make_regress.csv"
+
+sweep:
+	@bash sim/run_sim.sh -c "$(SWEEP_CFGS)" -p "$(SWEEP_PROGS)" -w simsweep -o "$(CURDIR)/build/make_sweep.csv"
+
+TB ?= tb_regfile
+unit:
+	@bash sim/unit/run_unit.sh $(TB) $(P)
