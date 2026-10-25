@@ -93,3 +93,5 @@ module tb_nexys;
         $display("STEP  : no press for 500 cycles -> %0d CPU clocks (%0s)", cpu_edges - c0,
                  (cpu_edges - c0 == 0) ? "OK" : "WRONG");
         $display("LEDS  : led=%b an=%b seg=%b", led, an, seg);
+  end
+endmodule
