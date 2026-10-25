@@ -40,3 +40,17 @@ step 5 "inside the pipeline" \
   "One line per cycle, one column per stage. lu=1 is the load-use stall; f1=10 forwards the load data from WB." \
   make trace PROG=hazards LINES=70
 
+step 6 "module unit tests" \
+  "Every stage and memory module also has its own self-checking testbench." \
+  make units
+
+step 7 "the board design in simulation" \
+  "The exact board top level, clock gate included: bsort checked in lockstep, then 5 button presses must give 5 clocks." \
+  make boardsim
+
+step 8 "random programs" \
+  "Five new random programs on all five configurations, every instruction checked. Different every time we change SEED." \
+  make fuzz N=5 SEED=$RANDOM
+
+echo
+echo "Terminal demo finished. Results: build/make_*.csv; all report tables: results/RESULTS.md"
