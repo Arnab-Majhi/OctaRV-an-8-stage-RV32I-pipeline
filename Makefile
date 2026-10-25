@@ -1,3 +1,5 @@
+BOARD   := lab_addition
+PROGRAMS := $(LEGACY) $(BENCH) $(TESTS) $(BOARD)
 VIVADO_BIN := /c/AMDDesignTools/2025.2/Vivado/bin
 # board top level (top_nexys + BUFGCE) with PROG preloaded: full-speed run checked
 # against the reference model, then step mode
