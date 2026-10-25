@@ -107,3 +107,59 @@ sweep:
 TB ?= tb_regfile
 unit:
 	@bash sim/unit/run_unit.sh $(TB) $(P)
+
+# memory unit tests at other latencies and cache sizes (LINES 16 = 256 B, 256 = 4 KB)
+UNIT_SWEEP := "tb_slow_mem L=1" "tb_slow_mem L=10" "tb_slow_mem L=50" \
+              "tb_icache L=10" "tb_icache L=50" "tb_icache LINES=16" "tb_icache LINES=256" \
+              "tb_dcache_wb L=10" "tb_dcache_wb L=50" "tb_dcache_wb LINES=16" "tb_dcache_wb LINES=256"
+units-sweep:
+	@fail=0; for t in $(UNIT_SWEEP); do echo "== $$t"; bash sim/unit/run_unit.sh $$t || fail=$$((fail+1)); done; \
+	 echo "unit sweep: 11 runs, $$fail failed"; [ $$fail -eq 0 ]
+
+UNITS := $(basename $(notdir $(wildcard sim/unit/tb_*.v)))
+units:
+	@fail=0; for t in $(UNITS); do bash sim/unit/run_unit.sh $$t || fail=$$((fail+1)); done; \
+	 echo "unit tests: $(words $(UNITS)) run, $$fail failed"; [ $$fail -eq 0 ]
+
+base3:
+	@bash sim/run_base3.sh -p "$(PROG)" -o "$(CURDIR)/build/make_base3.csv"
+
+# --- random programs (sw/fuzz/gen_fuzz.py) --------------------------------
+N    ?= 20
+SEED ?= 1
+fuzz:
+	@rm -f build/make_fuzz.csv build/make_fuzz_cover.txt
+	@bash sim/run_fuzz.sh -n $(N) -s $(SEED) $(if $(DENSE),-d) -o "$(CURDIR)/build/make_fuzz.csv"
+
+fuzz3:
+	@rm -f build/make_fuzz3.csv build/make_fuzz3_3stage.csv build/make_fuzz3_cover.txt
+	@bash sim/run_fuzz.sh -n $(N) -s $(SEED) -3 -c r3 -o "$(CURDIR)/build/make_fuzz3.csv"
+
+# everything that must pass before a pull request is merged
+check:
+	@rm -f build/make_regress.csv build/make_regress_cover.txt
+	@$(MAKE) --no-print-directory units
+	@$(MAKE) --no-print-directory regress
+	@$(MAKE) --no-print-directory fuzz N=20
+	@echo "make check: all passed"
+
+# coverage table from the COVER lines of the last regress and fuzz runs
+if_exists = $(if $(wildcard $(2)),"$(1)=$(2)")
+coverage:
+	@py -3 sim/cover_report.py $(call if_exists,regression,build/make_regress_cover.txt) \
+	   $(call if_exists,random,results/fuzz_results_cover.txt) \
+	   $(call if_exists,random dense,results/fuzz_dense_results_cover.txt) \
+	   $(call if_exists,random no-auipc,results/fuzz_3stage_results_cover.txt) > build/coverage.md
+	@echo "written build/coverage.md"
+
+# board top level (top_nexys + BUFGCE) with PROG preloaded: full-speed run checked
+# against the reference model, then step mode
+boardsim:
+	@mkdir -p build/simboard && cd build/simboard && cp "../progs/$(PROG)/imem.hex" "../progs/$(PROG)/dmem.hex" . && \
+	  export PATH="$$PATH:$(VIVADO_BIN)" && \
+	  xvlog $(if $(LAB),-d LAB_MEM) -i ../../rtl -i ../../sim ../../rtl/*.v ../../fpga/top_nexys.v ../../sim/tb_nexys.v \
+	    $(VIVADO_BIN)/../data/verilog/src/glbl.v > xvlog.out 2>&1 || { cat xvlog.out; exit 1; } ; \
+	  xelab -L unisims_ver tb_nexys glbl -s snapb > xelab.out 2>&1 || { cat xelab.out; exit 1; } ; \
+	  xsim snapb -R | grep -E "FULL|STEP|LAB|MISMATCH|ERROR"
+
+compare: base3 sim
