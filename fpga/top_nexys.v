@@ -146,6 +146,30 @@ module top_nexys #(
     assign led17_g = dim && ev_led[1] && !ev_led[5];
     assign led17_r = dim && ev_led[5];
     assign led17_b = 1'b0;
+     // ---------------------------------------------------------------------
+    // 7-segment display: selected counter (or PC), decimal or hex
+    // ---------------------------------------------------------------------
+    reg [31:0] val;
+    always @(posedge clk100) val <= (sw_s[3:0] == 4'hD) ? dbg_pc : cnt_out;
+
+    // sequential binary -> BCD (double dabble), restarted continuously
+    reg [31:0] bin;   reg [39:0] bcd, bcd_out;   reg [5:0] bit_i;
+    integer d;
+    reg [39:0] t;
+    always @(posedge clk100) begin
+        if (bit_i == 6'd0) begin
+            bin <= val; bcd <= 40'h0; bit_i <= 6'd32;
+        end else begin
+            t = bcd;
+            for (d = 0; d < 10; d = d + 1)
+                if (t[4*d +: 4] > 4'd4) t[4*d +: 4] = t[4*d +: 4] + 4'd3;
+            bcd <= {t[38:0], bin[31]};
+            bin <= {bin[30:0], 1'b0};
+            bit_i <= bit_i - 1'b1;
+            if (bit_i == 6'd1) bcd_out <= {t[38:0], bin[31]};
+        end
+    end
+
      wire [31:0] digits = sw_s[4] ? val : bcd_out[31:0];
 
     reg [16:0] scan;
