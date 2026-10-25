@@ -12,6 +12,7 @@ the same for every build.
 | Program | Date | WNS at 100 MHz | Failing endpoints | LUTs (of 63,400) | FFs (of 126,800) | BRAM (of 135) | DSP | Notes |
 |---|---|---|---|---|---|---|---|---|
 | bsort | 24 Oct | **+2.213 ns** | 0 of 6,650 | 2,086 (3.3 %) | 2,352 (1.85 %) | 8.5 (6.3 %) | 0 | stage-file core; `results/board_reports/` (18 Oct, single-file core: +1.878 ns) |
+| lab_addition, lab build (`make bitstream-lab`, 1-cycle on-chip memory) | 24 Oct | **+2.604 ns** | 0 of 4,597 | 1,574 (2.5 %) | 1,537 (1.21 %) | 5 (3.7 %) | 0 | `build/fpga/riscv8_lab.bit`, PC on LEDs at 1 Hz (`docs/demo_script.md` Part 2a) |
 | crc32 | | | | | | | | |
 | sieve | | | | | | | | |
 | listchase | | | | | | | | |
