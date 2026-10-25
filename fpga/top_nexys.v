@@ -1,0 +1,49 @@
+`timescale 1ns/1ps
+////////////////////////////////////////////////////////////////////////////
+// Nexys A7-100T demo for the 8-stage RV32I core with branch prediction and
+// L1 caches (in front of a 25-cycle main memory).
+//
+//   SW[15:14]  clock mode   00 = step (BTNC = one CPU clock)
+//                           01 = slow (8 CPU clocks per second, 1 with SW[13] up)
+//                           1x = full speed (100 MHz)
+//   SW[13]     slow mode at 1 Hz, as in the lab's 3-stage board demo
+//   SW[12]     LED[15:0] = PC[15:0], as in the lab's 3-stage board demo
+//   SW[4]      7-segment format: 0 = decimal, 1 = hex
+//   SW[3:0]    7-segment value:
+//              0 cycles        1 instructions   2 branches+jumps  3 mispredicts
+//              4 I$ accesses   5 I$ misses      6 D$ accesses     7 D$ misses
+//              8 load-use stalls 9 I-miss stalls A D-miss stalls  B taken
+//              C D$ write-backs  D current PC
+//   BTNU       clear the counters (applied at the next CPU clock)
+//   CPU_RESETN reset the CPU (the 32-cycle register-file clear after reset
+//              always runs at full speed, so the PC starts moving at once)
+//
+//   LED[15] branch/jump in EX2 taken        LED[14] it was predicted taken
+//   LED[13] mispredict (pipeline flush)     LED[12] load-use stall
+//   LED[11] I-cache miss stall              LED[10] D-cache miss stall
+//   LED[9:0] PC[11:2]                       (with SW[12] up: LED[15:0] = PC[15:0])
+//   RGB LD16 (D-cache): green = access hits, red = miss (waiting for memory)
+//   RGB LD17 (branch) : green = predicted correctly, red = mispredicted
+// In full-speed mode the event LEDs are stretched so short events stay visible.
+////////////////////////////////////////////////////////////////////////////
+module top_nexys #(
+    parameter IMEM_HEX = "imem.hex",
+    parameter DMEM_HEX = "dmem.hex",
+    parameter IC_LINES = 16,                 // 256-byte caches so misses are visible
+    parameter DC_LINES = 16,
+    parameter LATENCY  = 25,
+    parameter DB_BITS  = 20,                 // button debounce: 2^20 clocks = ~10 ms
+    parameter MEM_MODE = 1                   // 1: caches + slow memory; 0: 1-cycle on-chip memory (lab demo)
+)(
+    input             clk100,
+    input             cpu_resetn,
+    input             btnc,
+    input             btnu,
+    input      [15:0] sw,
+    output reg [15:0] led,
+    output            led16_r, led16_g, led16_b,
+    output            led17_r, led17_g, led17_b,
+    output reg [ 6:0] seg,                   // {CG,CF,CE,CD,CC,CB,CA}, active low
+    output            dp,
+    output reg [ 7:0] an
+);
