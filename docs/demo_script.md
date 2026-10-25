@@ -18,7 +18,42 @@ never to `results/`.
 | 6 | `make units` | "Every memory and predictor module also has its own testbench: 9 of 9 pass." |
 | 7 | `cat results/RESULTS.md` | "All results in one place: 1.73× clock, 1.75× faster on average." |
 
+## Part 2: board (about 5 minutes)
+
+Set-up: USB, power on; Vivado Hardware Manager → Open Target → Auto Connect →
+Program Device → `build/fpga/riscv8_demo.bit`. All switches down, press CPU_RESETN.
+
+| Control | Function |
+|---|---|
+| SW15–14 | clock: 00 step (BTNC), 01 slow (8 Hz; 1 Hz with SW13 up), 1x full speed (100 MHz) |
+| SW12 | LED15–0 show PC[15:0] (as in the lab) instead of the event LEDs |
+| SW3–0 | display: 0 cycles, 1 instructions, 2 branches, 3 mispredicts, 4/5 I-cache accesses/misses, 6/7 D-cache accesses/misses, 8 load-use stalls, 9 I-miss stalls, A D-miss stalls, B taken, C write-backs, D PC |
+| SW4 | decimal (0) / hex (1) |
+| BTNU / CPU_RESETN | clear counters / reset |
+| LED9–0 | PC bits 11–2 |
+| LED15/14/13/12/11/10 | taken / predicted taken / mispredict / load-use / I-miss / D-miss |
+| RGB LD16 / LD17 | D-cache hit (green) or miss (red) / branch predicted right (green) or wrong (red) |
+
 1. **Step mode: the pipeline fills.** The register clear after reset runs by itself. Press
    BTNC: the first instruction is fetched at once, and the instruction counter (SW3–0 = 1)
    stays 0 until press 9, one press per stage (longer when the first fetch misses the cold
    I-cache, about 30 presses per miss).
+2. **Slow mode (SW15–14 = 01).** LED9–0 count through the code and jump back at every
+   loop. The first D-cache miss keeps LED10 and red LD16 on for about 4 s (31 cycles at
+   8 Hz). LD17 flashes green on predicted loop branches, red at loop exits.
+3. **Full speed (SW15 = 1).** bsort runs in about 4.8 ms and restarts forever; counters race.
+4. **Freeze and read (SW15 back to 0).** Read the counters and the ratios:
+   CPI ≈ 3.6, prediction accuracy ≈ 84 %, D-cache miss rate ≈ 7 %
+   (256 B caches; simulation numbers in `docs/board_vs_sim.md`).
+
+## Questions to expect
+
+| Question | Short answer |
+|---|---|
+| Why 8 stages, not 7? | One EX stage would again hold forwarding + ALU + branch check in one cycle; EX1/EX2 balances the stages. |
+| How do you know it is correct? | Every committed instruction (10.9 M in 124 runs) is compared with an independent reference model, plus a self-checking test and 9 module unit tests. |
+| Why is load-use 3 cycles? | Load data is forwarded only from WB, so memory + alignment never share a cycle with the ALU. |
+| What limits the clock now? | EX1: forwarding mux + 32-bit ALU adder (5.73 ns). |
+| 173 MHz, but the board runs 100 MHz? | The board oscillator is 100 MHz and no MMCM is used; timing is met with 2.213 ns to spare. |
+| Why are caches slower in r4? | With 1-cycle memory there is nothing to gain; they pay off with slow memory (9.5× at latency 25). |
+| Why is fibrec predicted worst? | Returns go to different callers; the BTB keeps only the last target. A return-address stack would fix it. |
