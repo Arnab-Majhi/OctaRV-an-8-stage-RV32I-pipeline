@@ -120,8 +120,25 @@ module top_nexys #(
    .dbg_d_access(dacc), .dbg_d_miss(dmiss), .dbg_i_miss(imiss),
    .dbg_st(), .dbg_st_addr(), .dbg_st_data()
     );
+     // ---------------------------------------------------------------------
+    // event LEDs (stretched ~20 ms in full-speed mode)
+    // ---------------------------------------------------------------------
+    wire [7:0] ev_now = { taken && ctrl, ptaken && ctrl, mispred, lu, istall, dstall,
+                          ctrl && !mispred,              // branch predicted correctly
+                          dacc && !dstall };             // D-cache access that hits
+    reg  [20:0] str [0:7];
+    reg  [7:0]  ev_led;
+    integer i;
+    always @(posedge clk100)
+        for (i = 0; i < 8; i = i + 1) begin
+            if (ev_now[i]) str[i] <= 21'h1F_FFFF; else if (str[i] != 0) str[i] <= str[i] - 1'b1;
+            ev_led[i] <= full ? (str[i] != 0) : ev_now[i];
+        end
+
+    always @(posedge clk100) led <= sw_s[12] ? dbg_pc[15:0] : {ev_led[7:2], dbg_pc[11:2]};
+
 // power-up values (FPGA flip-flops start at these; also makes simulation
-    // match the board). rs_sync = 0 means reset is active right after power-up.
+   // match the board). rs_sync = 0 means reset is active right after power-up.
     initial begin
         rs_sync = 3'b000; sw_q = 16'h0; sw_s = 16'h0;
         c_sync = 2'b00; u_sync = 2'b00; c_cnt = 0; u_cnt = 0;
