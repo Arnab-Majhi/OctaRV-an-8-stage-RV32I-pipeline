@@ -12,6 +12,10 @@ boardsim:
 	  xsim snapb -R | grep -E "FULL|STEP|LAB|MISMATCH|ERROR"
 bitstream:
 	bash fpga/build_bitstream.sh $(PROG)
+# lab-style board demo: the lab's program, 1-cycle on-chip memory, PC on the LEDs
+LAB_PROG ?= lab_addition
+bitstream-lab:
+	bash fpga/build_bitstream.sh $(LAB_PROG) 0
 
 # cache studies of report chapter 7 (all with BP_EN=1, MEM_MODE=1)
 SWEEP_CFGS := r6_l10=BP_EN=1,MEM_MODE=1,LATENCY=10 \
