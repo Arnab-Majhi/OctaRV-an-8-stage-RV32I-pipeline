@@ -204,7 +204,8 @@ module dcache #(
     end
 
     assign rdata     = held ? hold : dout;
-    assign ev_access = valid && (load || store) && adv;
+    
+     assign ev_access = valid && (load || store) && adv;
     assign ev_miss   = r_start | (st_commit && !hit);   // load refills + store misses
 
 // -------------------------------------------------------------------------
