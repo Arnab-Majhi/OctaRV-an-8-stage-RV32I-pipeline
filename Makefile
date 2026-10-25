@@ -8,3 +8,5 @@ boardsim:
 	    $(VIVADO_BIN)/../data/verilog/src/glbl.v > xvlog.out 2>&1 || { cat xvlog.out; exit 1; } ; \
 	  xelab -L unisims_ver tb_nexys glbl -s snapb > xelab.out 2>&1 || { cat xelab.out; exit 1; } ; \
 	  xsim snapb -R | grep -E "FULL|STEP|LAB|MISMATCH|ERROR"
+bitstream:
+	bash fpga/build_bitstream.sh $(PROG)
