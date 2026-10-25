@@ -93,5 +93,23 @@ module tb_nexys;
         $display("STEP  : no press for 500 cycles -> %0d CPU clocks (%0s)", cpu_edges - c0,
                  (cpu_edges - c0 == 0) ? "OK" : "WRONG");
         $display("LEDS  : led=%b an=%b seg=%b", led, an, seg);
-  end
+
+        // 3. lab view: step mode + PC on all 16 LEDs, reset, no presses
+        sw = 16'h1000;
+        resetn = 1'b0; repeat (20) @(posedge clk100); resetn = 1'b1;
+        repeat (1000) @(posedge clk100);
+        $display("LAB   : after reset, no press: running=%b, LED=%h, PC=%h (%0s)", top.running, led,
+                 top.dbg_pc, (top.running && led == top.dbg_pc[15:0]) ? "OK" : "WRONG");
+        $write("LAB   : PC on LEDs, one press each:");
+        c0 = 0;                              // press at which the first instruction commits
+        for (i = 1; i <= 26; i = i + 1) begin
+            btnc = 1'b1; repeat (100) @(posedge clk100);
+            btnc = 1'b0; repeat (100) @(posedge clk100);
+            $write(" %h", led);
+            if (c0 == 0 && top.u_soc.cnt[1] != 0) c0 = i;
+        end
+        $display("");
+        $display("LAB   : first instruction committed at press %0d", c0);
+        $finish;
+    end
 endmodule
