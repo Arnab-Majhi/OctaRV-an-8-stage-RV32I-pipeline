@@ -31,6 +31,27 @@ module if1_stage #(
 );
     wire bp_uncond;
 
+    generate if (BP_EN != 0) begin : g_bp
+        bpu #(.BITS(BTB_BITS)) u_bpu (
+            .clk        (clk),
+            .rst_n      (rst_n),
+            .pc         (pc_if1),
+            .hit        (bp_hit),
+            .ctr        (bp_ctr),
+            .tgt        (bp_tgt),
+            .uncond     (bp_uncond),
+            .upd        (bp_upd),
+            .upd_inval  (bp_upd_inval),
+            .upd_pc     (bp_upd_pc),
+            .upd_tgt    (bp_upd_tgt),
+            .upd_ctr    (bp_upd_ctr),
+            .upd_uncond (bp_upd_uncond)
+        );
+    end else begin : g_nobp
+        assign bp_hit = 1'b0;  assign bp_ctr = 2'b00;
+        assign bp_tgt = 32'h0; assign bp_uncond = 1'b0;
+    end endgenerate
+
     assign bp_taken = (BP_EN != 0) && bp_hit && (bp_uncond || bp_ctr[1]);
     wire [31:0] pc_pred = bp_taken ? bp_tgt : pc_if1 + 32'd4;
 
