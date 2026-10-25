@@ -146,6 +146,27 @@ module top_nexys #(
     assign led17_g = dim && ev_led[1] && !ev_led[5];
     assign led17_r = dim && ev_led[5];
     assign led17_b = 1'b0;
+     wire [31:0] digits = sw_s[4] ? val : bcd_out[31:0];
+
+    reg [16:0] scan;
+    always @(posedge clk100) scan <= scan + 1'b1;
+    wire [2:0] dsel = scan[16:14];
+    wire [3:0] nib  = digits[4*dsel +: 4];
+    always @(posedge clk100) begin
+        an <= ~(8'b1 << dsel);
+        case (nib)
+            4'h0: seg <= 7'b1000000;  4'h1: seg <= 7'b1111001;
+            4'h2: seg <= 7'b0100100;  4'h3: seg <= 7'b0110000;
+            4'h4: seg <= 7'b0011001;  4'h5: seg <= 7'b0010010;
+            4'h6: seg <= 7'b0000010;  4'h7: seg <= 7'b1111000;
+            4'h8: seg <= 7'b0000000;  4'h9: seg <= 7'b0010000;
+            4'hA: seg <= 7'b0001000;  4'hB: seg <= 7'b0000011;
+            4'hC: seg <= 7'b1000110;  4'hD: seg <= 7'b0100001;
+            4'hE: seg <= 7'b0000110;  default: seg <= 7'b0001110;
+        endcase
+    end
+    assign dp = !(exc && dsel == 3'd0);      // decimal point 0 = illegal instruction seen
+
 // power-up values (FPGA flip-flops start at these; also makes simulation
    // match the board). rs_sync = 0 means reset is active right after power-up.
     initial begin
