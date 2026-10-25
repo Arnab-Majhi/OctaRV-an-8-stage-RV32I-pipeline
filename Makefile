@@ -38,3 +38,5 @@ units-sweep:
 
 tables:
 	bash results/make_tables.sh
+	@echo "  make bitstream-lab   lab-style demo (lab program, PC on LEDs, 1 Hz) -> build/fpga/riscv8_lab.bit"
+	@echo "  make boardsim PROG=lab_addition LAB=1   simulate that lab-style build"
