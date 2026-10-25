@@ -67,3 +67,16 @@ module top_nexys #(
    .dbg_d_access(dacc), .dbg_d_miss(dmiss), .dbg_i_miss(imiss),
    .dbg_st(), .dbg_st_addr(), .dbg_st_data()
     );
+// power-up values (FPGA flip-flops start at these; also makes simulation
+    // match the board). rs_sync = 0 means reset is active right after power-up.
+    initial begin
+        rs_sync = 3'b000; sw_q = 16'h0; sw_s = 16'h0;
+        c_sync = 2'b00; u_sync = 2'b00; c_cnt = 0; u_cnt = 0;
+        c_db = 1'b0; u_db = 1'b0; c_db_q = 1'b0;
+        slow_cnt = 27'd0; slow_tick = 1'b0; rst_hold = 4'hF; cpu_ce = 1'b1; cpu_rst = 2'b00;
+        for (i = 0; i < 8; i = i + 1) str[i] = 21'h0;
+        ev_led = 8'h0; led = 16'h0; pwm = 4'h0; val = 32'h0;
+        bin = 32'h0; bcd = 40'h0; bcd_out = 40'h0; bit_i = 6'd0; scan = 17'h0;
+        seg = 7'h7F; an = 8'hFF;
+    end
+endmodule
