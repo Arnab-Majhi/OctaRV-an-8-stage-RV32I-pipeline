@@ -1,0 +1,1 @@
+VIVADO_BIN := /c/AMDDesignTools/2025.2/Vivado/bin
