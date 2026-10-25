@@ -81,3 +81,13 @@ module ex2_stage (
         end
     end
 
+
+    // ---- store data / byte enables ------------------------------------------------
+    always @(*) begin
+        case (ex2_f3)
+            F3_SB  : begin st_data = {4{ex2_sdat[7:0]}};  st_strb = 4'b0001 << ex2_addr[1:0]; end
+            F3_SH  : begin st_data = {2{ex2_sdat[15:0]}}; st_strb = ex2_addr[1] ? 4'b1100 : 4'b0011; end
+            default: begin st_data = ex2_sdat;            st_strb = 4'b1111; end
+        endcase
+    end
+endmodule
