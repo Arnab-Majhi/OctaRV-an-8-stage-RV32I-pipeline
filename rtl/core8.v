@@ -266,3 +266,14 @@ assign c_pc    = wb_pc;
 assign c_we    = wb_wr;
 assign c_rd    = wb_rd;
 assign c_wdata = wb_val;
+
+assign ev_commit     = commit;
+assign ev_ctrl       = ex2_v && ex2_ctrl && !gstall && !rst_p;
+assign ev_mispredict = redirect && !rst_p;
+assign ev_taken      = ex2_v && ex2_ctrl && ex2_taken;
+assign ev_pred_taken = ex2_v && ex2_pt;
+assign ev_lu_stall   = lu_hazard && !gstall && !redirect && !rst_p;
+assign ev_i_stall    = i_stall && !lu_hazard && !gstall && !redirect && !rst_p;
+assign ev_d_stall    = gstall && !rst_p;
+
+endmodule
