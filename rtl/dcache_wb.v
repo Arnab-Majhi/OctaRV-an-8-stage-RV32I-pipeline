@@ -126,3 +126,42 @@ module dcache_wb #(
                         maddr       <= {addr[31:4], 4'h0};
                         lvalid[idx] <= 1'b0;
                     end
+                end
+                S_EVRD: begin                            // read 4 victim words (1-cycle BRAM)
+                    vcnt <= vcnt + 3'd1;
+                    if (vcnt != 3'd0 && vcnt != 3'd4) vbuf[vcnt - 3'd1] <= dout;
+                    if (vcnt == 3'd4) begin
+                        st     <= S_EVWR;
+                        mreq   <= 1'b1;
+                        mwe    <= 1'b1;
+                        mline  <= 1'b1;
+                        maddr  <= {{(32-AW){1'b0}}, v_tag, f_idx, 4'h0};
+                        mwline <= {dout, vbuf[2], vbuf[1], vbuf[0]};
+                    end
+                end
+                S_EVWR: if (mwack) begin                 // victim written: refill
+                    st            <= S_RF;
+                    mreq          <= 1'b1;
+                    mwe           <= 1'b0;
+                    mline         <= 1'b1;
+                    maddr         <= {addr[31:4], 4'h0};
+                    lvalid[f_idx] <= 1'b0;
+                    dirty[f_idx]  <= 1'b0;
+                end
+                S_RF: if (mrvalid) begin
+                    f_word <= f_word + 2'd1;
+                    if (f_word == 2'd3) begin
+                        st            <= S_IDLE;
+                        lvalid[f_idx] <= 1'b1;
+                        dirty[f_idx]  <= 1'b0;
+                    end
+                end
+            endcase
+        end
+    end
+
+
+    assign ev_access = valid && (load || store) && adv;
+    assign ev_miss   = start;
+    assign ev_wb     = start && lvalid[idx] && dirty[idx];
+endmodule
