@@ -168,7 +168,8 @@ module dcache_wb #(
     end
 
     assign rdata     = held ? hold : dout;
-    assign ev_access = valid && (load || store) && adv;
+   
+   assign ev_access = valid && (load || store) && adv;
     assign ev_miss   = start;
     assign ev_wb     = start && lvalid[idx] && dirty[idx];
 endmodule
