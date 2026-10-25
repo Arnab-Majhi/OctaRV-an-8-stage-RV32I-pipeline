@@ -82,3 +82,107 @@ _start:
     sb    t4, 21(s0)
     sh    t4, 22(s0)
     lw    t3, 20(s0)
+
+# ---- shifts and compares ------------------------------------------------------
+    li    t0, 0x80000001
+    srai  t1, t0, 4
+    srli  t2, t0, 4
+    slli  t3, t0, 31
+    li    t4, 33
+    sll   t5, t0, t4            # uses shamt = 1
+    sra   t5, t0, t4
+    srl   t5, t0, t4
+    slt   t6, t0, x0            # negative < 0
+    sltu  t6, t0, x0
+    slti  t6, t0, -1
+    sltiu t6, t0, -1            # compares against 0xFFFFFFFF
+    sltiu t6, x0, 1             # seqz
+    xori  t6, t0, -1
+    ori   t6, t0, 0x7F0
+    andi  t6, t0, -16
+    lui   t6, 0xFFFFF
+    auipc t6, 0x1
+
+# ---- branches on forwarded / loaded operands ---------------------------------
+    li    s1, 0
+    li    t0, 5
+    li    t1, -5
+    beq   t0, t0, 1f
+    addi  s1, s1, 100           # skipped
+1:  bne   t0, t1, 2f
+    addi  s1, s1, 100
+2:  blt   t1, t0, 3f
+    addi  s1, s1, 100
+3:  bge   t0, t1, 4f
+    addi  s1, s1, 100
+4:  bltu  t0, t1, 5f            # 5 < 0xFFFFFFFB unsigned
+    addi  s1, s1, 100
+5:  bgeu  t1, t0, 6f
+    addi  s1, s1, 100
+6:  beq   t0, t1, 7f            # not taken
+    addi  s1, s1, 1
+7:  blt   t0, t1, 8f            # not taken
+    addi  s1, s1, 1
+8:  lw    t2, 0(s0)
+    bne   t2, a2, 9f            # branch right after load (not taken)
+    addi  s1, s1, 1
+9:  addi  t3, t0, -5
+    beq   t3, x0, 10f           # branch on a 1-cycle-old result
+    addi  s1, s1, 100
+10:
+
+# ---- loops (predictor training) -----------------------------------------------
+    li    t0, 20
+    li    t1, 0
+11: addi  t1, t1, 3
+    addi  t0, t0, -1
+    bne   t0, x0, 11b
+    li    t0, 6                 # nested loop
+12: li    t2, 5
+13: addi  t1, t1, 1
+    addi  t2, t2, -1
+    bgt   t2, x0, 13b
+    addi  t0, t0, -1
+    bnez  t0, 12b
+    li    t0, 16                # alternating taken / not-taken
+14: andi  t2, t0, 1
+    beqz  t2, 15f
+    addi  t1, t1, 7
+15: addi  t0, t0, -1
+    bnez  t0, 14b
+
+# ---- JAL / JALR -----------------------------------------------------------------
+    jal   ra, func1
+    addi  s1, s1, 2
+    la    t0, func2
+    jalr  ra, 0(t0)             # target from a just-computed register
+    addi  s1, s1, 2
+    la    t0, func3
+    jalr  ra, 4(t0)             # target with offset
+    addi  s1, s1, 2
+    jal   ra, func4
+    add   s1, s1, ra            # use the link register right away
+    li    t0, 3                 # call the same function from 2 sites in a loop
+16: jal   ra, func1
+    jal   ra, func1
+    addi  t0, t0, -1
+    bnez  t0, 16b
+    jal   x0, 17f               # plain jump
+    addi  s1, s1, 100
+17: mv    a0, s1
+    j     _start                # jump to 0 = end of test
+
+func1:
+    addi  s1, s1, 10
+    ret
+func2:
+    addi  s1, s1, 20
+    jr    ra
+func3:
+    addi  s1, s1, 1000          # skipped by the +4 offset
+    addi  s1, s1, 30
+    ret
+func4:
+    mv    t5, ra
+    addi  s1, s1, 40
+    jalr  x0, 0(t5)
