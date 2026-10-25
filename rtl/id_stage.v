@@ -5,3 +5,14 @@
     input             m2_v,   input m2_wr,  input [4:0] m2_rd,  input m2_ld,  input [31:0] m2_res,
     input             wb_v,   input wb_wr,  input [4:0] wb_rd,                input [31:0] wb_val,
 
+    // ---- bypass: which older instruction writes rs1 / rs2 ---------------------
+    wire h1_ex1 = ex1_v && ex1_wr && (ex1_rd == d_rs1);
+    wire h1_ex2 = ex2_v && ex2_wr && (ex2_rd == d_rs1);
+    wire h1_m1  = m1_v  && m1_wr  && (m1_rd  == d_rs1);
+    wire h1_m2  = m2_v  && m2_wr  && (m2_rd  == d_rs1);
+    wire h1_wb  = wb_v  && wb_wr  && (wb_rd  == d_rs1);
+    wire h2_ex1 = ex1_v && ex1_wr && (ex1_rd == d_rs2);
+    wire h2_ex2 = ex2_v && ex2_wr && (ex2_rd == d_rs2);
+    wire h2_m1  = m1_v  && m1_wr  && (m1_rd  == d_rs2);
+    wire h2_m2  = m2_v  && m2_wr  && (m2_rd  == d_rs2);
+    wire h2_wb  = wb_v  && wb_wr  && (wb_rd  == d_rs2);
