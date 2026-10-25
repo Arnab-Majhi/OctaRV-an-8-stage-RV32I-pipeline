@@ -163,3 +163,29 @@ boardsim:
 	  xsim snapb -R | grep -E "FULL|STEP|LAB|MISMATCH|ERROR"
 
 compare: base3 sim
+
+# --- Vivado ---------------------------------------------------------------
+CFGS ?= r1 r3
+timing:
+	bash timing/run_timing.sh $(CFGS)
+
+# slowest path ending in each stage, from the routed design of `make timing` (CFG=r3 default)
+stage-paths:
+	@cd build/timing/$(CFG) && $(VIVADO_BIN)/vivado.bat -mode batch -nojournal -nolog \
+	   -source ../../../timing/stage_paths.tcl -tclargs routed.dcp > stage_paths.out 2>&1 || { tail -20 stage_paths.out; exit 1; }
+	@cat build/timing/$(CFG)/stage_paths.rpt
+
+bitstream:
+	bash fpga/build_bitstream.sh $(PROG)
+
+# lab-style board demo: the lab's program, 1-cycle on-chip memory, PC on the LEDs
+LAB_PROG ?= lab_addition
+bitstream-lab:
+	bash fpga/build_bitstream.sh $(LAB_PROG) 0
+
+tables:
+	bash results/make_tables.sh
+
+clean:
+	rm -rf build/sim build/sim3 build/simtrace build/simsweep build/unit build/simboard build/simfuzz* build/fuzz build/simdbg
+	rm -f build/make_sim.csv build/make_trace.csv build/make_regress.csv build/make_base3.csv build/make_sweep.csv
