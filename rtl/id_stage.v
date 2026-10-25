@@ -1,9 +1,119 @@
+`timescale 1ns/1ps
+////////////////////////////////////////////////////////////////////////////
+// ID : decode, immediate, register-file read, bypass, load-use hazard,
+//      forwarding-select precompute, PC + 4 and PC + imm.
+//
+// Results of older instructions now in EX2, MEM1, MEM2 (non-load) and WB
+// are already in pipeline registers, so ID bypasses them here. EX1 then only
+// forwards from two places (keeps its critical path short):
+//   EX2 : the instruction directly ahead (in EX1 while this one is in ID)
+//   WB  : a load that is in MEM2 while this one is in ID (data not ready yet)
+// x0 needs no special case: no stage ever has wr = 1 with rd = 0, and the
+// register-file init sweep writes 0 to x0.
+////////////////////////////////////////////////////////////////////////////
+module id_stage (
+    input             clk,
+    input             rst_p,
+    input             gstall,
+    input             redirect,
+    // from IF2
+    input             if2_v,
+    input      [31:0] if2_pc,
+    input      [31:0] if2_instr,
+    input             if2_pt,
+    input      [31:0] if2_ptgt,
+    input             if2_ph,
+    input      [ 1:0] if2_pctr,
+    // register-file write port (WB, or the init sweep)
+    input             rf_we,
+    input      [ 4:0] rf_waddr,
+    input      [31:0] rf_wdata,
     // older instructions, for bypass and hazards
     input             ex1_v,  input ex1_wr, input [4:0] ex1_rd, input ex1_ld,
     input             ex2_v,  input ex2_wr, input [4:0] ex2_rd, input ex2_ld, input [31:0] ex2_res,
     input             m1_v,   input m1_wr,  input [4:0] m1_rd,  input m1_ld,  input [31:0] m1_res,
     input             m2_v,   input m2_wr,  input [4:0] m2_rd,  input m2_ld,  input [31:0] m2_res,
     input             wb_v,   input wb_wr,  input [4:0] wb_rd,                input [31:0] wb_val,
+    // ID pipeline register
+    output reg        id_v,
+    output reg [31:0] id_pc,
+    output reg [31:0] id_instr,
+    output reg        id_pt,
+    output reg [31:0] id_ptgt,
+    output reg        id_ph,
+    output reg [ 1:0] id_pctr,
+    // to the EX1 register
+    output            lu_hazard,
+    output reg [31:0] d_imm,
+    output     [31:0] d_pc4,
+    output     [31:0] d_pcimm,
+    output     [31:0] d_op1,
+    output     [31:0] d_op2,
+    output     [ 1:0] d_f1,
+    output     [ 1:0] d_f2,
+    output     [ 4:0] d_rd,
+    output            d_wr,                 // writes a register (and is legal)
+    output            d_ld,
+    output            d_st,
+    output            d_br,
+    output            d_jal,
+    output            d_jalr,
+    output            d_sub,
+    output            d_sra,
+    output     [ 2:0] d_alu_f3,
+    output            d_ill
+);
+`include "rv8_defs.vh"
+
+    always @(posedge clk) begin
+        if (rst_p) id_v <= 1'b0;
+        else if (!gstall) begin
+            if (redirect)        id_v <= 1'b0;             // flush
+            else if (lu_hazard)  ;                         // hold
+            else begin
+                id_v     <= if2_v;
+                id_pc    <= if2_pc;
+                id_instr <= if2_instr;
+                id_pt    <= if2_pt;
+                id_ptgt  <= if2_ptgt;
+                id_ph    <= if2_ph;
+                id_pctr  <= if2_pctr;
+            end
+        end
+    end
+
+    // ---- decode -------------------------------------------------------------
+    wire [6:0] d_op  = id_instr[6:0];
+    wire [2:0] d_f3  = id_instr[14:12];
+    wire [4:0] d_rs1 = id_instr[19:15];
+    wire [4:0] d_rs2 = id_instr[24:20];
+    assign     d_rd  = id_instr[11:7];
+
+    wire d_lui   = d_op == OP_LUI;
+    wire d_auipc = d_op == OP_AUIPC;
+    assign d_jal   = d_op == OP_JAL;
+    assign d_jalr  = d_op == OP_JALR;
+    assign d_br    = d_op == OP_BRANCH;
+    assign d_ld    = d_op == OP_LOAD;
+    assign d_st    = d_op == OP_STORE;
+    wire d_opi   = d_op == OP_OPIMM;
+    wire d_opr   = d_op == OP_OP;
+    wire d_fence = d_op == OP_FENCE;
+    wire d_legal = d_lui | d_auipc | d_jal | d_jalr | d_br | d_ld | d_st | d_opi | d_opr | d_fence;
+
+    wire d_use1  = d_jalr | d_br | d_ld | d_st | d_opi | d_opr;     // reads rs1
+    wire d_use2  = d_br | d_st | d_opr;                             // reads rs2
+    assign d_wr  = (d_lui | d_auipc | d_jal | d_jalr | d_ld | d_opi | d_opr) && (d_rd != 5'd0) && d_legal;
+
+    always @(*) begin
+        case (1'b1)
+            d_lui, d_auipc : d_imm = {id_instr[31:12], 12'h000};
+            d_jal          : d_imm = {{12{id_instr[31]}}, id_instr[19:12], id_instr[20], id_instr[30:21], 1'b0};
+            d_br           : d_imm = {{20{id_instr[31]}}, id_instr[7], id_instr[30:25], id_instr[11:8], 1'b0};
+            d_st           : d_imm = {{21{id_instr[31]}}, id_instr[30:25], id_instr[11:7]};
+            default        : d_imm = {{21{id_instr[31]}}, id_instr[30:20]};   // I-type
+        endcase
+    end
 
     // ---- bypass: which older instruction writes rs1 / rs2 ---------------------
     wire h1_ex1 = ex1_v && ex1_wr && (ex1_rd == d_rs1);
