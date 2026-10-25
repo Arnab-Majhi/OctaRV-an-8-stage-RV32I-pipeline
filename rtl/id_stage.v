@@ -115,6 +115,29 @@ module id_stage (
         endcase
     end
 
+    // ALU control for EX1
+    assign d_sub    = d_opr && id_instr[30] && (d_f3 == F3_ADD);
+    assign d_sra    = (d_opr || d_opi) && id_instr[30] && (d_f3 == F3_SR);
+    assign d_alu_f3 = (d_lui || d_auipc) ? F3_ADD : d_f3;
+    assign d_ill    = !d_legal;
+
+    // only need the PC and the immediate, so their adders stay out of EX1
+    assign d_pc4   = id_pc + 32'd4;
+    assign d_pcimm = id_pc + d_imm;
+
+    // ---- register file (LUTRAM, written by WB) ------------------------------
+    wire [31:0] rf_r1, rf_r2;
+    regfile u_rf (
+        .clk   (clk),
+        .we    (rf_we),
+        .waddr (rf_waddr),
+        .wdata (rf_wdata),
+        .raddr1(d_rs1),
+        .rdata1(rf_r1),
+        .raddr2(d_rs2),
+        .rdata2(rf_r2)
+    );
+
     // ---- bypass: which older instruction writes rs1 / rs2 ---------------------
     wire h1_ex1 = ex1_v && ex1_wr && (ex1_rd == d_rs1);
     wire h1_ex2 = ex2_v && ex2_wr && (ex2_rd == d_rs1);
