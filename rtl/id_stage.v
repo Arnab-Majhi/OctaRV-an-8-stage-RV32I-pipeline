@@ -155,3 +155,8 @@ module id_stage (
                          h1_wb  ? wb_val  : rf_r1;
     wire [31:0] d_byp2 = h2_ex2 ? ex2_res : h2_m1 ? m1_res : h2_m2 ? m2_res :
                          h2_wb  ? wb_val  : rf_r2;
+
+    // ALU operands: LUI = 0 + imm and AUIPC = pc + imm go through the ALU adder;
+    // OP-IMM puts its immediate in the second operand here (no mux in EX1)
+    assign d_op1 = d_lui ? 32'h0 : d_auipc ? id_pc : d_byp1;
+    assign d_op2 = (d_opi || d_lui || d_auipc) ? d_imm : d_byp2;
