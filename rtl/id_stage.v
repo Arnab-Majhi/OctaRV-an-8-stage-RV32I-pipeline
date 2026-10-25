@@ -16,3 +16,9 @@
     wire h2_m1  = m1_v  && m1_wr  && (m1_rd  == d_rs2);
     wire h2_m2  = m2_v  && m2_wr  && (m2_rd  == d_rs2);
     wire h2_wb  = wb_v  && wb_wr  && (wb_rd  == d_rs2);
+
+    // newest value wins: EX2 > MEM1 > MEM2 > WB > register file
+    wire [31:0] d_byp1 = h1_ex2 ? ex2_res : h1_m1 ? m1_res : h1_m2 ? m2_res :
+                         h1_wb  ? wb_val  : rf_r1;
+    wire [31:0] d_byp2 = h2_ex2 ? ex2_res : h2_m1 ? m1_res : h2_m2 ? m2_res :
+                         h2_wb  ? wb_val  : rf_r2;
