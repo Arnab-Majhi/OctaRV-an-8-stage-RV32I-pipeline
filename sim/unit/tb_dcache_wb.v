@@ -7,6 +7,7 @@
 // written back to memory, refill after eviction, store miss allocates,
 // miss / write-back event counts, memory contents at the end, miss penalties.
 module tb_dcache_wb;
+
     parameter  L = 25, LINES = 64;        // latency and cache size (P="L=50 LINES=256")
     localparam N = 13;
     localparam CONFLICT = (LINES * 16 <= 1024);   // 0x000/0x400 and 0x810/0xC10 share lines
