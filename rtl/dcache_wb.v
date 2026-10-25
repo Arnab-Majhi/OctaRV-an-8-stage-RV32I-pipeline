@@ -160,7 +160,14 @@ module dcache_wb #(
         end
     end
 
+    reg [31:0] hold;
+    reg        held;
+    always @(posedge clk) begin
+        if (!rst_n || adv) held <= 1'b0;
+        else if (!held) begin hold <= dout; held <= 1'b1; end
+    end
 
+    assign rdata     = held ? hold : dout;
     assign ev_access = valid && (load || store) && adv;
     assign ev_miss   = start;
     assign ev_wb     = start && lvalid[idx] && dirty[idx];
