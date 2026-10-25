@@ -68,6 +68,37 @@ module top_nexys #(
         c_db_q <= c_db;
     end
     wire step_pulse = c_db && !c_db_q;
+ // ---------------------------------------------------------------------
+    // CPU clock: 100 MHz gated by a BUFGCE (glitch-free, timed by Vivado)
+    // ---------------------------------------------------------------------
+    wire       full = sw_s[15];
+    wire       slow = !sw_s[15] && sw_s[14];
+    wire [26:0] slow_max = sw_s[13] ? 27'd99_999_999 : 27'd12_499_999;   // 1 Hz or 8 Hz
+    reg  [26:0] slow_cnt;
+    reg         slow_tick;
+    always @(posedge clk100) begin
+        slow_tick <= 1'b0;
+        if (slow_cnt >= slow_max) begin slow_cnt <= 27'd0; slow_tick <= 1'b1; end
+        else slow_cnt <= slow_cnt + 1'b1;
+    end
+
+    reg [3:0] rst_hold;                      // keep the CPU clock running during reset
+    always @(posedge clk100)
+        if (rst_btn) rst_hold <= 4'hF; else if (rst_hold != 0) rst_hold <= rst_hold - 1'b1;
+
+    reg cpu_ce;
+    always @(posedge clk100)
+        cpu_ce <= full || (rst_hold != 0) || (slow ? slow_tick : step_pulse);
+
+    // the register-file clear (core not yet running) needs no button presses;
+    // `running` comes from a flip-flop on cpu_clk, so the clock stops exactly
+    // at the first instruction fetch
+    wire running;
+    wire cpu_clk;
+    BUFGCE u_bufgce (.I(clk100), .CE(cpu_ce || !running), .O(cpu_clk));
+
+    reg [1:0] cpu_rst;
+    always @(posedge cpu_clk) cpu_rst <= {cpu_rst[0], !(rst_hold != 0)};
 
 // ---------------------------------------------------------------------
 // SoC
