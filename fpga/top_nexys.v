@@ -47,3 +47,23 @@ module top_nexys #(
     output            dp,
     output reg [ 7:0] an
 );
+// ---------------------------------------------------------------------
+// SoC
+// ---------------------------------------------------------------------
+    wire [31:0] cnt_out, dbg_pc;
+    wire        exc, taken, ptaken, ctrl, mispred, lu, istall, dstall;
+    wire        dacc, dmiss, imiss;
+
+    soc8 #(
+        .BP_EN(1), .MEM_MODE(MEM_MODE), .LATENCY(LATENCY),
+        .IC_LINES(IC_LINES), .DC_LINES(DC_LINES), .DC_WB(1),
+        .IMEM_HEX(IMEM_HEX), .DMEM_HEX(DMEM_HEX)
+   ) u_soc (
+    .clk(cpu_clk), .rst_n(cpu_rst[1]), .cnt_clear(u_db),
+    .cnt_sel(sw_s[3:0]), .cnt_out(cnt_out), .exception(exc),
+    .dbg_pc(dbg_pc), .dbg_running(running), .dbg_taken(taken),
+    .dbg_pred_taken(ptaken), .dbg_ctrl(ctrl), .dbg_mispredict(mispred),
+    .dbg_lu_stall(lu), .dbg_i_stall(istall), .dbg_d_stall(dstall),
+   .dbg_d_access(dacc), .dbg_d_miss(dmiss), .dbg_i_miss(imiss),
+   .dbg_st(), .dbg_st_addr(), .dbg_st_data()
+    );
