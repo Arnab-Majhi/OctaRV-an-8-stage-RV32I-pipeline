@@ -115,3 +115,28 @@ module ex1_stage (
         endcase
     end
 
+    // ---- branch condition (rs1 vs rs2) -------------------------------------------
+    wire br_eq  = (a == b);
+    wire br_lt  = $signed(a) < $signed(b);
+    wire br_ltu = a < b;
+    reg  br_cond;
+    always @(*) begin
+        case (ex1_f3)
+            F3_BEQ : br_cond =  br_eq;
+            F3_BNE : br_cond = !br_eq;
+            F3_BLT : br_cond =  br_lt;
+            F3_BGE : br_cond = !br_lt;
+            F3_BLTU: br_cond =  br_ltu;
+            F3_BGEU: br_cond = !br_ltu;
+            default: br_cond = 1'b0;
+        endcase
+    end
+
+    // ---- address, target, result ---------------------------------------------------
+    assign ex1_addr  = a + ex1_imm;                       // load/store address, JALR target
+    assign ex1_taken = ex1_jal || ex1_jalr || (ex1_br && br_cond);
+    assign ex1_tgt   = ex1_jalr ? {ex1_addr[31:1], 1'b0} : ex1_pcimm;
+    assign ex1_jmp   = ex1_jal || ex1_jalr;
+    assign ex1_res   = ex1_jmp ? ex1_pc4 : alu_res;      // jumps write PC + 4
+    assign ex1_sdat  = b;
+endmodule
