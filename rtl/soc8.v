@@ -150,6 +150,41 @@ module soc8 #(
             .addr(dm_addr), .wdata(dm_wdata), .wstrb(dm_wstrb), .wline(dm_wline), .busy(),
             .rvalid(dm_rvalid), .rdata(dm_rdata), .wack(dm_wack));
 
+    // ---------------------------------------------------------------------
+    // performance counters
+    // ---------------------------------------------------------------------
+    localparam NC = 13;
+    reg  [31:0] cnt [0:NC-1];
+    wire [NC-1:0] ev = { dc_wb,                 // 12 D-cache dirty write-backs
+                         ev_taken && ev_ctrl,   // 11 taken branches/jumps
+                         ev_d_stall,            // 10 D-side stall cycles
+                         ev_i_stall,            //  9 I-side stall cycles
+                         ev_lu_stall,           //  8 load-use stall cycles
+                         dc_miss,               //  7
+                         dc_acc,                //  6
+                         ic_miss,               //  5
+                         ic_acc,                //  4
+                         ev_mispredict,         //  3
+                         ev_ctrl,               //  2 branches + jumps resolved
+                         ev_commit,             //  1 instructions retired
+                         1'b1 };                //  0 cycles
+
+    // events are registered first so the counters are off the core's
+    // critical paths (counts lag the pipeline by one cycle)
+    reg [NC-1:0] ev_q;
+    always @(posedge clk) ev_q <= (rst_n && running) ? ev : {NC{1'b0}};
+
+    integer k;
+    always @(posedge clk) begin
+        if (!rst_n || cnt_clear) begin
+            for (k = 0; k < NC; k = k + 1) cnt[k] <= 32'h0;
+        end else begin
+            for (k = 0; k < NC; k = k + 1) if (ev_q[k]) cnt[k] <= cnt[k] + 32'd1;
+        end
+    end
+
+    assign cnt_out = (cnt_sel < NC) ? cnt[cnt_sel] : 32'h0;
+
 // ---------------------------------------------------------------------
     // debug / demo status
     // ---------------------------------------------------------------------
