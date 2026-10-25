@@ -29,3 +29,6 @@ UNIT_SWEEP := "tb_slow_mem L=1" "tb_slow_mem L=10" "tb_slow_mem L=50" \
 units-sweep:
 	@fail=0; for t in $(UNIT_SWEEP); do echo "== $$t"; bash sim/unit/run_unit.sh $$t || fail=$$((fail+1)); done; \
 	 echo "unit sweep: 11 runs, $$fail failed"; [ $$fail -eq 0 ]
+
+tables:
+	bash results/make_tables.sh
