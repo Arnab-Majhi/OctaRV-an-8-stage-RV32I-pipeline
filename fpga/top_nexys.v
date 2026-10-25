@@ -136,7 +136,16 @@ module top_nexys #(
         end
 
     always @(posedge clk100) led <= sw_s[12] ? dbg_pc[15:0] : {ev_led[7:2], dbg_pc[11:2]};
-
+ // RGB LEDs, dimmed to 1/16 duty (they are very bright)
+    reg [3:0] pwm;
+    always @(posedge clk100) pwm <= pwm + 1'b1;
+    wire dim = (pwm == 4'd0);
+    assign led16_g = dim && ev_led[0];
+    assign led16_r = dim && ev_led[2];
+    assign led16_b = 1'b0;
+    assign led17_g = dim && ev_led[1] && !ev_led[5];
+    assign led17_r = dim && ev_led[5];
+    assign led17_b = 1'b0;
 // power-up values (FPGA flip-flops start at these; also makes simulation
    // match the board). rs_sync = 0 means reset is active right after power-up.
     initial begin
