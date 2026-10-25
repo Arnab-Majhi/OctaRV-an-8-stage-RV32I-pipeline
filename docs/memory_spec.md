@@ -87,3 +87,4 @@ main memory must equal the reference at the end). `make units-sweep` repeats the
 memory tests at latency 1/10/50 and with 256 B / 4 KB caches. All pass. At system level
 the programs pass on r4, r5, r6, the cache sweeps (`make sweep`) and the random
 programs (`make fuzz`).
+
