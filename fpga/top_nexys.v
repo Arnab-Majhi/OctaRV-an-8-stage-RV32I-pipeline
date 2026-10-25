@@ -47,6 +47,28 @@ module top_nexys #(
     output            dp,
     output reg [ 7:0] an
 );
+  // ---------------------------------------------------------------------
+    // input synchronisers + button debounce (100 MHz domain)
+    // ---------------------------------------------------------------------
+    reg [2:0] rs_sync;  reg [15:0] sw_q, sw_s;
+    always @(posedge clk100) begin
+        rs_sync <= {rs_sync[1:0], cpu_resetn};
+        sw_q <= sw; sw_s <= sw_q;
+    end
+    wire rst_btn = !rs_sync[2];
+
+    reg [1:0]  c_sync, u_sync;
+    reg [DB_BITS-1:0] c_cnt, u_cnt;          // stable time before a press counts
+    reg        c_db, u_db, c_db_q;
+    always @(posedge clk100) begin
+        c_sync <= {c_sync[0], btnc};
+        u_sync <= {u_sync[0], btnu};
+        if (c_sync[1] == c_db) c_cnt <= 0; else if (&c_cnt) begin c_db <= c_sync[1]; c_cnt <= 0; end else c_cnt <= c_cnt + 1'b1;
+        if (u_sync[1] == u_db) u_cnt <= 0; else if (&u_cnt) begin u_db <= u_sync[1]; u_cnt <= 0; end else u_cnt <= u_cnt + 1'b1;
+        c_db_q <= c_db;
+    end
+    wire step_pulse = c_db && !c_db_q;
+
 // ---------------------------------------------------------------------
 // SoC
 // ---------------------------------------------------------------------
