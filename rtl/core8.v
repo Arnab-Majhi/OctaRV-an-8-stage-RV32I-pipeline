@@ -257,3 +257,12 @@ wb_stage u_wb (
     .wb_v(wb_v), .wb_pc(wb_pc), .wb_val(wb_val), .wb_rd(wb_rd), .wb_wr(wb_wr),
     .commit(commit), .exception(exception),
     .c_instr(c_instr), .c_store(c_store), .c_addr(c_addr), .c_sdata(c_sdata), .c_sstrb(c_sstrb));
+
+// =========================================================================
+// Commit bus and events
+// =========================================================================
+assign c_valid = commit;
+assign c_pc    = wb_pc;
+assign c_we    = wb_wr;
+assign c_rd    = wb_rd;
+assign c_wdata = wb_val;
