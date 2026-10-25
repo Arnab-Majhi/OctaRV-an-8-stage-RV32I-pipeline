@@ -52,6 +52,7 @@ word = bits 3–2, byte = bits 1–0.
 
 `dcache_wb` states: `S_IDLE` → (`S_EVRD` → `S_EVWR` if the victim is dirty) → `S_RF` → `S_IDLE`.
 
+
 Measured miss penalties (unit tests `tb_icache` and `tb_dcache_wb` at three latencies,
 `make units-sweep`):
 
