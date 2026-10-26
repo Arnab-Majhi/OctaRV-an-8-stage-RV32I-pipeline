@@ -26,6 +26,24 @@ GEN_r3 := BP_EN=1,MEM_MODE=0
 GEN_r4 := BP_EN=1,MEM_MODE=1,LATENCY=1
 GEN_r5 := BP_EN=1,MEM_MODE=2,LATENCY=25
 GEN_r6 := BP_EN=1,MEM_MODE=1,LATENCY=25
+BOARD   := lab_addition
+PROGRAMS := $(LEGACY) $(BENCH) $(TESTS) $(BOARD)
+VIVADO_BIN := /c/AMDDesignTools/2025.2/Vivado/bin
+# board top level (top_nexys + BUFGCE) with PROG preloaded: full-speed run checked
+# against the reference model, then step mode
+boardsim:
+	@mkdir -p build/simboard && cd build/simboard && cp "../progs/$(PROG)/imem.hex" "../progs/$(PROG)/dmem.hex" . && \
+	  export PATH="$$PATH:$(VIVADO_BIN)" && \
+	  xvlog $(if $(LAB),-d LAB_MEM) -i ../../rtl -i ../../sim ../../rtl/*.v ../../fpga/top_nexys.v ../../sim/tb_nexys.v \
+	    $(VIVADO_BIN)/../data/verilog/src/glbl.v > xvlog.out 2>&1 || { cat xvlog.out; exit 1; } ; \
+	  xelab -L unisims_ver tb_nexys glbl -s snapb > xelab.out 2>&1 || { cat xelab.out; exit 1; } ; \
+	  xsim snapb -R | grep -E "FULL|STEP|LAB|MISMATCH|ERROR"
+bitstream:
+	bash fpga/build_bitstream.sh $(PROG)
+# lab-style board demo: the lab's program, 1-cycle on-chip memory, PC on the LEDs
+LAB_PROG ?= lab_addition
+bitstream-lab:
+	bash fpga/build_bitstream.sh $(LAB_PROG) 0
 
 # cache studies of report chapter 7 (all with BP_EN=1, MEM_MODE=1)
 SWEEP_CFGS := r6_l10=BP_EN=1,MEM_MODE=1,LATENCY=10 \
@@ -108,6 +126,9 @@ TB ?= tb_regfile
 unit:
 	@bash sim/unit/run_unit.sh $(TB) $(P)
 
+sweep:
+	@bash sim/run_sim.sh -c "$(SWEEP_CFGS)" -p "$(SWEEP_PROGS)" -w simsweep -o "$(CURDIR)/build/make_sweep.csv"
+
 # memory unit tests at other latencies and cache sizes (LINES 16 = 256 B, 256 = 4 KB)
 UNIT_SWEEP := "tb_slow_mem L=1" "tb_slow_mem L=10" "tb_slow_mem L=50" \
               "tb_icache L=10" "tb_icache L=50" "tb_icache LINES=16" "tb_icache LINES=256" \
@@ -189,3 +210,7 @@ tables:
 clean:
 	rm -rf build/sim build/sim3 build/simtrace build/simsweep build/unit build/simboard build/simfuzz* build/fuzz build/simdbg
 	rm -f build/make_sim.csv build/make_trace.csv build/make_regress.csv build/make_base3.csv build/make_sweep.csv
+tables:
+	bash results/make_tables.sh
+	@echo "  make bitstream-lab   lab-style demo (lab program, PC on LEDs, 1 Hz) -> build/fpga/riscv8_lab.bit"
+	@echo "  make boardsim PROG=lab_addition LAB=1   simulate that lab-style build"
