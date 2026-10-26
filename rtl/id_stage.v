@@ -166,3 +166,15 @@ module id_stage (
     // OP-IMM puts its immediate in the second operand here (no mux in EX1)
     assign d_op1 = d_lui ? 32'h0 : d_auipc ? id_pc : d_byp1;
     assign d_op2 = (d_opi || d_lui || d_auipc) ? d_imm : d_byp2;
+
+    // ---- load-use hazard ------------------------------------------------------
+    // load data is forwarded only from WB, so a dependent instruction in ID must
+    // wait while the load is in EX1, EX2 or MEM1 (up to 3 bubbles)
+    wire dep_ex1 = ex1_v && ex1_ld && ex1_wr &&
+                   ((d_use1 && ex1_rd == d_rs1) || (d_use2 && ex1_rd == d_rs2));
+    wire dep_ex2 = ex2_v && ex2_ld && ex2_wr &&
+                   ((d_use1 && ex2_rd == d_rs1) || (d_use2 && ex2_rd == d_rs2));
+    wire dep_m1  = m1_v && m1_ld && m1_wr &&
+                   ((d_use1 && m1_rd == d_rs1) || (d_use2 && m1_rd == d_rs2));
+
+    assign lu_hazard = id_v && (dep_ex1 || dep_ex2 || dep_m1);
