@@ -92,6 +92,9 @@ module ex1_stage (
         end
     end
 
+    // ---- forwarding: {from WB, from EX2} ---------------------------------------
+    wire [31:0] a = ex1_f1[0] ? ex2_res : ex1_f1[1] ? wb_val : ex1_rs1v;
+    wire [31:0] b = ex1_f2[0] ? ex2_res : ex1_f2[1] ? wb_val : ex1_rs2v;
 
     // ---- ALU (immediate already selected into b in ID) -----------------------
     wire [31:0] addsub  = ex1_sub ? (a - b) : (a + b);

@@ -1,0 +1,19 @@
+bsearch        r2       status=PASS cycles=393424 instret=208784 ctrl=62418 mispred=31193 taken=31193 ic_acc=302366 ic_miss=0 dc_acc=20979 dc_miss=0 dc_wb=0 lu_stall=59865 i_stall=0 d_stall=0 a0=521 exc=0 why=end
+bsort          r2       status=PASS cycles=311281 instret=133372 ctrl=40140 mispred=29709 taken=29709 ic_acc=222502 ic_miss=0 dc_acc=59926 dc_miss=0 dc_wb=0 lu_stall=59070 i_stall=0 d_stall=0 a0=714900041 exc=0 why=end
+btb_alias      r2       status=PASS cycles=1314 instret=508 ctrl=249 mispred=194 taken=194 ic_acc=1093 ic_miss=0 dc_acc=9 dc_miss=0 dc_wb=0 lu_stall=27 i_stall=0 d_stall=0 a0=282 exc=0 why=end
+byteload       r2       status=PASS cycles=33 instret=26 ctrl=1 mispred=1 taken=1 ic_acc=32 ic_miss=0 dc_acc=10 dc_miss=0 dc_wb=0 lu_stall=0 i_stall=0 d_stall=0 a0=1 exc=0 why=end
+code_addition  r2       status=PASS cycles=32 instret=18 ctrl=1 mispred=1 taken=1 ic_acc=24 ic_miss=0 dc_acc=10 dc_miss=0 dc_wb=0 lu_stall=7 i_stall=0 d_stall=0 a0=102 exc=0 why=end
+code_negative  r2       status=PASS cycles=32 instret=18 ctrl=1 mispred=1 taken=1 ic_acc=24 ic_miss=0 dc_acc=10 dc_miss=0 dc_wb=0 lu_stall=7 i_stall=0 d_stall=0 a0=-46 exc=0 why=end
+code_sort      r2       status=PASS cycles=264 instret=129 ctrl=13 mispred=9 taken=9 ic_acc=159 ic_miss=0 dc_acc=60 dc_miss=0 dc_wb=0 lu_stall=96 i_stall=0 d_stall=0 a0=3 exc=0 why=end
+crc32          r2       status=PASS cycles=315430 instret=266271 ctrl=8195 mispred=8193 taken=8193 ic_acc=290853 ic_miss=0 dc_acc=12288 dc_miss=0 dc_wb=0 lu_stall=16384 i_stall=0 d_stall=0 a0=2121332236 exc=0 why=end
+fibonacci      r2       status=PASS cycles=315 instret=129 ctrl=22 mispred=19 taken=19 ic_acc=189 ic_miss=0 dc_acc=79 dc_miss=0 dc_wb=0 lu_stall=107 i_stall=0 d_stall=0 a0=5 exc=0 why=end
+fibrec         r2       status=PASS cycles=104588 instret=84019 ctrl=9318 mispred=5059 taken=5059 ic_acc=99199 ic_miss=0 dc_acc=30480 dc_miss=0 dc_wb=0 lu_stall=330 i_stall=0 d_stall=0 a0=2584 exc=0 why=end
+hazards        r2       status=PASS cycles=831 instret=402 ctrl=123 mispred=102 taken=102 ic_acc=711 ic_miss=0 dc_acc=32 dc_miss=0 dc_wb=0 lu_stall=18 i_stall=0 d_stall=0 a0=749 exc=0 why=end
+isa_selfcheck  r2       status=PASS cycles=239 instret=104 ctrl=31 mispred=31 taken=31 ic_acc=200 ic_miss=0 dc_acc=9 dc_miss=0 dc_wb=0 lu_stall=8 i_stall=0 d_stall=0 a0=0 exc=0 why=end
+lab_addition   r2       status=PASS cycles=29 instret=16 ctrl=1 mispred=1 taken=1 ic_acc=22 ic_miss=0 dc_acc=8 dc_miss=0 dc_wb=0 lu_stall=6 i_stall=0 d_stall=0 a0=102 exc=0 why=end
+listchase      r2       status=PASS cycles=73537 instret=41417 ctrl=7265 mispred=6749 taken=6749 ic_acc=61667 ic_miss=0 dc_acc=12797 dc_miss=0 dc_wb=0 lu_stall=5121 i_stall=0 d_stall=0 a0=1046528 exc=0 why=end
+nohazard       r2       status=PASS cycles=340 instret=297 ctrl=12 mispred=10 taken=10 ic_acc=330 ic_miss=0 dc_acc=9 dc_miss=0 dc_wb=0 lu_stall=0 i_stall=0 d_stall=0 a0=1003030796 exc=0 why=end
+sieve          r2       status=PASS cycles=265137 instret=135284 ctrl=36101 mispred=26320 taken=26320 ic_acc=214247 ic_miss=0 dc_acc=26879 dc_miss=0 dc_wb=0 lu_stall=24570 i_stall=0 d_stall=0 a0=1028 exc=0 why=end
+transpose      r2       status=PASS cycles=69642 instret=38919 ctrl=6343 mispred=6144 taken=6144 ic_acc=57354 ic_miss=0 dc_acc=10240 dc_miss=0 dc_wb=0 lu_stall=6144 i_stall=0 d_stall=0 a0=4090368 exc=0 why=end
+xor_test       r2       status=PASS cycles=32 instret=18 ctrl=1 mispred=1 taken=1 ic_acc=24 ic_miss=0 dc_acc=10 dc_miss=0 dc_wb=0 lu_stall=7 i_stall=0 d_stall=0 a0=102 exc=0 why=end
+failures: 0
