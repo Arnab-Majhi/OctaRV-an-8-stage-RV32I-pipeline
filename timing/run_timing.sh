@@ -51,6 +51,7 @@ opt_design
 place_design
 phys_opt_design
 route_design
+write_checkpoint -force routed.dcp
 report_timing_summary -max_paths 10 -file summary.rpt
 report_timing -max_paths 3 -nworst 1 -file paths.rpt
 report_utilization -file util.rpt
