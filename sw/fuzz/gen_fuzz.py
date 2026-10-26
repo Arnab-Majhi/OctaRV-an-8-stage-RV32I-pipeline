@@ -12,6 +12,8 @@ Every program:
 The testbench compares every committed instruction with the reference model, so the
 programs need no expected values of their own.
 
+  --dense       most source registers are one of the last 3 destinations, so almost
+                every instruction depends on a result that is still in the pipeline
   --no-auipc    no auipc and no la (the 3-stage has no auipc)
 
 usage: gen_fuzz.py --out DIR --count N [--seed S] [--length L] [--dense] [--no-auipc]
@@ -36,6 +38,10 @@ class Gen:
         self.lines, self.recent, self.pending, self.nlabel = [], [], [], 0
 
     # ---- registers ------------------------------------------------------------
+    def src(self):
+        if self.dense and self.recent and self.rng.random() < 0.8:
+            return self.rng.choice(self.recent[-3:])
+        return self.rng.choice([0] + POOL) if self.rng.random() < 0.05 else self.rng.choice(POOL)
 
     def dst(self):
         return 0 if self.rng.random() < 0.04 else self.rng.choice(POOL)   # x0 writes must be ignored
@@ -139,6 +145,7 @@ def main():
     ap.add_argument("--count", type=int, default=10)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--length", type=int, default=300, help="random instructions per program")
+    ap.add_argument("--dense", action="store_true", help="dense data dependencies")
     ap.add_argument("--no-auipc", action="store_true", help="no auipc (programs for the 3-stage)")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
