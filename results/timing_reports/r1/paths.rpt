@@ -1,0 +1,239 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025
+| Date         : Sun Oct 18 16:17:39 2026
+| Host         : LAPTOP-J3193EK3 running 64-bit major release  (build 9200)
+| Command      : report_timing -max_paths 3 -nworst 1 -file paths.rpt
+| Design       : timing_top3
+| Device       : 7a100t-csg324
+| Speed File   : -1  PRODUCTION 1.23 2018-06-13
+| Design State : Routed
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (VIOLATED) :        -4.985ns  (required time - arrival time)
+  Source:                 pipe_u/IF_ID_stage/u_id_ex/src1_sel_o_reg[2]_replica/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            DMEM/rdata_reg[0]/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            5.000ns  (clk rise@5.000ns - clk rise@0.000ns)
+  Data Path Delay:        9.930ns  (logic 3.180ns (32.023%)  route 6.750ns (67.977%))
+  Logic Levels:           10  (CARRY4=2 LUT5=2 LUT6=3 MUXF7=2 RAMD64E=1)
+  Clock Path Skew:        -0.049ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.924ns = ( 5.924 - 5.000 ) 
+    Source Clock Delay      (SCD):    0.973ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=2400, unset)         0.973     0.973    pipe_u/IF_ID_stage/u_id_ex/clk
+    SLICE_X31Y188        FDCE                                         r  pipe_u/IF_ID_stage/u_id_ex/src1_sel_o_reg[2]_replica/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X31Y188        FDCE (Prop_fdce_C_Q)         0.419     1.392 f  pipe_u/IF_ID_stage/u_id_ex/src1_sel_o_reg[2]_replica/Q
+                         net (fo=19, routed)          1.073     2.465    pipe_u/IF_ID_stage/u_id_ex/Q[2]_repN
+    SLICE_X31Y189        LUT5 (Prop_lut5_I4_O)        0.297     2.762 f  pipe_u/IF_ID_stage/u_id_ex/wb_write_address_o[31]_i_12/O
+                         net (fo=42, routed)          1.631     4.393    pipe_u/IF_ID_stage/u_id_ex/wb_write_address_o[31]_i_12_n_0
+    SLICE_X49Y178        LUT6 (Prop_lut6_I0_O)        0.124     4.517 r  pipe_u/IF_ID_stage/u_id_ex/wb_write_address_o[3]_rep_i_13_comp_1/O
+                         net (fo=1, routed)           0.505     5.022    pipe_u/IF_ID_stage/u_id_ex/regs[0]_repN_1
+    SLICE_X48Y178        LUT6 (Prop_lut6_I5_O)        0.124     5.146 r  pipe_u/IF_ID_stage/u_id_ex/ex_mem_read_address[1]_i_5_comp_1/O
+                         net (fo=1, routed)           0.000     5.146    pipe_u/IF_ID_stage/u_id_ex/ex_mem_read_address[1]_i_5_n_0
+    SLICE_X48Y178        CARRY4 (Prop_carry4_S[0]_CO[3])
+                                                      0.532     5.678 r  pipe_u/IF_ID_stage/u_id_ex/ex_mem_read_address_reg[1]_i_1/CO[3]
+                         net (fo=1, routed)           0.000     5.678    pipe_u/IF_ID_stage/u_id_ex/ex_mem_read_address_reg[1]_i_1_n_0
+    SLICE_X48Y179        CARRY4 (Prop_carry4_CI_O[1])
+                                                      0.334     6.012 r  pipe_u/IF_ID_stage/u_id_ex/dmem_reg_0_127_0_0_i_3/O[1]
+                         net (fo=513, routed)         1.747     7.760    DMEM/dmem_reg_128_255_0_0/DPRA3
+    SLICE_X56Y168        RAMD64E (Prop_ramd64e_RADR3_O)
+                                                      0.303     8.063 r  DMEM/dmem_reg_128_255_0_0/DP.HIGH/O
+                         net (fo=1, routed)           0.000     8.063    DMEM/dmem_reg_128_255_0_0/DPO1
+    SLICE_X56Y168        MUXF7 (Prop_muxf7_I1_O)      0.214     8.277 r  DMEM/dmem_reg_128_255_0_0/F7.DP/O
+                         net (fo=1, routed)           0.959     9.236    DMEM/dmem_reg_128_255_0_0_n_0
+    SLICE_X55Y176        LUT6 (Prop_lut6_I3_O)        0.297     9.533 r  DMEM/rdata[0]_i_3/O
+                         net (fo=1, routed)           0.000     9.533    DMEM/rdata[0]_i_3_n_0
+    SLICE_X55Y176        MUXF7 (Prop_muxf7_I0_O)      0.238     9.771 r  DMEM/rdata_reg[0]_i_2/O
+                         net (fo=1, routed)           0.834    10.605    pipe_u/wb_stage/rdata1[0]
+    SLICE_X48Y185        LUT5 (Prop_lut5_I4_O)        0.298    10.903 r  pipe_u/wb_stage/rdata[0]_i_1/O
+                         net (fo=1, routed)           0.000    10.903    DMEM/D[0]
+    SLICE_X48Y185        FDRE                                         r  DMEM/rdata_reg[0]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        5.000     5.000 r  
+                                                      0.000     5.000 r  clk (IN)
+                         net (fo=2400, unset)         0.924     5.924    DMEM/clk
+    SLICE_X48Y185        FDRE                                         r  DMEM/rdata_reg[0]/C
+                         clock pessimism              0.000     5.924    
+                         clock uncertainty           -0.035     5.889    
+    SLICE_X48Y185        FDRE (Setup_fdre_C_D)        0.029     5.918    DMEM/rdata_reg[0]
+  -------------------------------------------------------------------
+                         required time                          5.918    
+                         arrival time                         -10.903    
+  -------------------------------------------------------------------
+                         slack                                 -4.985    
+
+Slack (VIOLATED) :        -4.984ns  (required time - arrival time)
+  Source:                 pipe_u/IF_ID_stage/u_id_ex/src2_sel_o_reg[2]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            pipe_u/fetch_pc_reg[31]/D
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            5.000ns  (clk rise@5.000ns - clk rise@0.000ns)
+  Data Path Delay:        9.931ns  (logic 2.935ns (29.554%)  route 6.996ns (70.446%))
+  Logic Levels:           14  (CARRY4=4 LUT2=1 LUT3=1 LUT5=1 LUT6=7)
+  Clock Path Skew:        -0.049ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.924ns = ( 5.924 - 5.000 ) 
+    Source Clock Delay      (SCD):    0.973ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=2400, unset)         0.973     0.973    pipe_u/IF_ID_stage/u_id_ex/clk
+    SLICE_X30Y190        FDCE                                         r  pipe_u/IF_ID_stage/u_id_ex/src2_sel_o_reg[2]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X30Y190        FDCE (Prop_fdce_C_Q)         0.518     1.491 r  pipe_u/IF_ID_stage/u_id_ex/src2_sel_o_reg[2]/Q
+                         net (fo=69, routed)          0.757     2.248    pipe_u/IF_ID_stage/u_id_ex/src2_sel_o_reg[4]_0[2]
+    SLICE_X31Y189        LUT3 (Prop_lut3_I0_O)        0.124     2.372 r  pipe_u/IF_ID_stage/u_id_ex/wb_write_data_o[7]_i_17/O
+                         net (fo=32, routed)          1.188     3.560    pipe_u/IF_ID_stage/u_id_ex/wb_write_data_o[7]_i_17_n_0
+    SLICE_X47Y192        LUT6 (Prop_lut6_I4_O)        0.124     3.684 r  pipe_u/IF_ID_stage/u_id_ex/wb_write_data_o[16]_i_5/O
+                         net (fo=1, routed)           0.812     4.496    pipe_u/IF_ID_stage/u_id_ex/wb_write_data_o[16]_i_5_n_0
+    SLICE_X48Y191        LUT6 (Prop_lut6_I1_O)        0.124     4.620 r  pipe_u/IF_ID_stage/u_id_ex/wb_write_data_o[16]_i_3/O
+                         net (fo=1, routed)           0.691     5.311    pipe_u/IF_ID_stage/u_id_ex/wb_write_data_o[16]_i_3_n_0
+    SLICE_X39Y190        LUT6 (Prop_lut6_I2_O)        0.124     5.435 r  pipe_u/IF_ID_stage/u_id_ex/wb_write_data_o[16]_i_2/O
+                         net (fo=8, routed)           0.773     6.208    pipe_u/IF_ID_stage/u_id_ex/alu_operand2[16]
+    SLICE_X36Y191        LUT2 (Prop_lut2_I1_O)        0.124     6.332 r  pipe_u/IF_ID_stage/u_id_ex/fetch_pc[31]_i_24/O
+                         net (fo=1, routed)           0.000     6.332    pipe_u/IF_ID_stage/u_id_ex/fetch_pc[31]_i_24_n_0
+    SLICE_X36Y191        CARRY4 (Prop_carry4_S[0]_CO[3])
+                                                      0.532     6.864 r  pipe_u/IF_ID_stage/u_id_ex/fetch_pc_reg[31]_i_17/CO[3]
+                         net (fo=1, routed)           0.000     6.864    pipe_u/IF_ID_stage/u_id_ex/fetch_pc_reg[31]_i_17_n_0
+    SLICE_X36Y192        CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114     6.978 r  pipe_u/IF_ID_stage/u_id_ex/fetch_pc_reg[31]_i_19/CO[3]
+                         net (fo=1, routed)           0.000     6.978    pipe_u/IF_ID_stage/u_id_ex/fetch_pc_reg[31]_i_19_n_0
+    SLICE_X36Y193        CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114     7.092 r  pipe_u/IF_ID_stage/u_id_ex/ex_mem_branch_reg_i_33/CO[3]
+                         net (fo=1, routed)           0.000     7.092    pipe_u/IF_ID_stage/u_id_ex/ex_mem_branch_reg_i_33_n_0
+    SLICE_X36Y194        CARRY4 (Prop_carry4_CI_O[2])
+                                                      0.239     7.331 f  pipe_u/IF_ID_stage/u_id_ex/ex_mem_branch_reg_i_18/O[2]
+                         net (fo=2, routed)           0.975     8.306    pipe_u/IF_ID_stage/u_id_ex/execute/sel0[30]
+    SLICE_X39Y194        LUT6 (Prop_lut6_I3_O)        0.302     8.608 r  pipe_u/IF_ID_stage/u_id_ex/fetch_pc[31]_i_15/O
+                         net (fo=1, routed)           0.447     9.055    pipe_u/IF_ID_stage/u_id_ex/fetch_pc[31]_i_15_n_0
+    SLICE_X43Y192        LUT6 (Prop_lut6_I3_O)        0.124     9.179 r  pipe_u/IF_ID_stage/u_id_ex/fetch_pc[31]_i_14_comp_1/O
+                         net (fo=2, routed)           0.323     9.502    pipe_u/IF_ID_stage/u_id_ex/fetch_pc[31]_i_14_n_0
+    SLICE_X42Y193        LUT6 (Prop_lut6_I0_O)        0.124     9.626 f  pipe_u/IF_ID_stage/u_id_ex/fetch_pc[31]_i_7/O
+                         net (fo=32, routed)          0.730    10.355    pipe_u/IF_ID_stage/u_id_ex/fetch_pc[31]_i_7_n_0
+    SLICE_X43Y197        LUT6 (Prop_lut6_I1_O)        0.124    10.479 r  pipe_u/IF_ID_stage/u_id_ex/fetch_pc[31]_i_5/O
+                         net (fo=1, routed)           0.300    10.780    pipe_u/IF_ID_stage/u_id_ex/fetch_pc[31]_i_5_n_0
+    SLICE_X41Y197        LUT5 (Prop_lut5_I2_O)        0.124    10.904 r  pipe_u/IF_ID_stage/u_id_ex/fetch_pc[31]_i_2/O
+                         net (fo=1, routed)           0.000    10.904    pipe_u/p_1_in_31[31]
+    SLICE_X41Y197        FDCE                                         r  pipe_u/fetch_pc_reg[31]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        5.000     5.000 r  
+                                                      0.000     5.000 r  clk (IN)
+                         net (fo=2400, unset)         0.924     5.924    pipe_u/clk
+    SLICE_X41Y197        FDCE                                         r  pipe_u/fetch_pc_reg[31]/C
+                         clock pessimism              0.000     5.924    
+                         clock uncertainty           -0.035     5.889    
+    SLICE_X41Y197        FDCE (Setup_fdce_C_D)        0.031     5.920    pipe_u/fetch_pc_reg[31]
+  -------------------------------------------------------------------
+                         required time                          5.920    
+                         arrival time                         -10.904    
+  -------------------------------------------------------------------
+                         slack                                 -4.984    
+
+Slack (VIOLATED) :        -4.940ns  (required time - arrival time)
+  Source:                 pipe_u/IF_ID_stage/u_id_ex/src2_sel_o_reg[2]/C
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Destination:            pipe_u/fetch_pc_reg[12]/D
+                            (rising edge-triggered cell FDCE clocked by clk  {rise@0.000ns fall@2.500ns period=5.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            5.000ns  (clk rise@5.000ns - clk rise@0.000ns)
+  Data Path Delay:        9.933ns  (logic 2.935ns (29.548%)  route 6.998ns (70.452%))
+  Logic Levels:           14  (CARRY4=4 LUT2=1 LUT3=1 LUT5=1 LUT6=7)
+  Clock Path Skew:        -0.049ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.924ns = ( 5.924 - 5.000 ) 
+    Source Clock Delay      (SCD):    0.973ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  clk (IN)
+                         net (fo=2400, unset)         0.973     0.973    pipe_u/IF_ID_stage/u_id_ex/clk
+    SLICE_X30Y190        FDCE                                         r  pipe_u/IF_ID_stage/u_id_ex/src2_sel_o_reg[2]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X30Y190        FDCE (Prop_fdce_C_Q)         0.518     1.491 r  pipe_u/IF_ID_stage/u_id_ex/src2_sel_o_reg[2]/Q
+                         net (fo=69, routed)          0.757     2.248    pipe_u/IF_ID_stage/u_id_ex/src2_sel_o_reg[4]_0[2]
+    SLICE_X31Y189        LUT3 (Prop_lut3_I0_O)        0.124     2.372 r  pipe_u/IF_ID_stage/u_id_ex/wb_write_data_o[7]_i_17/O
+                         net (fo=32, routed)          1.188     3.560    pipe_u/IF_ID_stage/u_id_ex/wb_write_data_o[7]_i_17_n_0
+    SLICE_X47Y192        LUT6 (Prop_lut6_I4_O)        0.124     3.684 r  pipe_u/IF_ID_stage/u_id_ex/wb_write_data_o[16]_i_5/O
+                         net (fo=1, routed)           0.812     4.496    pipe_u/IF_ID_stage/u_id_ex/wb_write_data_o[16]_i_5_n_0
+    SLICE_X48Y191        LUT6 (Prop_lut6_I1_O)        0.124     4.620 r  pipe_u/IF_ID_stage/u_id_ex/wb_write_data_o[16]_i_3/O
+                         net (fo=1, routed)           0.691     5.311    pipe_u/IF_ID_stage/u_id_ex/wb_write_data_o[16]_i_3_n_0
+    SLICE_X39Y190        LUT6 (Prop_lut6_I2_O)        0.124     5.435 r  pipe_u/IF_ID_stage/u_id_ex/wb_write_data_o[16]_i_2/O
+                         net (fo=8, routed)           0.773     6.208    pipe_u/IF_ID_stage/u_id_ex/alu_operand2[16]
+    SLICE_X36Y191        LUT2 (Prop_lut2_I1_O)        0.124     6.332 r  pipe_u/IF_ID_stage/u_id_ex/fetch_pc[31]_i_24/O
+                         net (fo=1, routed)           0.000     6.332    pipe_u/IF_ID_stage/u_id_ex/fetch_pc[31]_i_24_n_0
+    SLICE_X36Y191        CARRY4 (Prop_carry4_S[0]_CO[3])
+                                                      0.532     6.864 r  pipe_u/IF_ID_stage/u_id_ex/fetch_pc_reg[31]_i_17/CO[3]
+                         net (fo=1, routed)           0.000     6.864    pipe_u/IF_ID_stage/u_id_ex/fetch_pc_reg[31]_i_17_n_0
+    SLICE_X36Y192        CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114     6.978 r  pipe_u/IF_ID_stage/u_id_ex/fetch_pc_reg[31]_i_19/CO[3]
+                         net (fo=1, routed)           0.000     6.978    pipe_u/IF_ID_stage/u_id_ex/fetch_pc_reg[31]_i_19_n_0
+    SLICE_X36Y193        CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114     7.092 r  pipe_u/IF_ID_stage/u_id_ex/ex_mem_branch_reg_i_33/CO[3]
+                         net (fo=1, routed)           0.000     7.092    pipe_u/IF_ID_stage/u_id_ex/ex_mem_branch_reg_i_33_n_0
+    SLICE_X36Y194        CARRY4 (Prop_carry4_CI_O[2])
+                                                      0.239     7.331 f  pipe_u/IF_ID_stage/u_id_ex/ex_mem_branch_reg_i_18/O[2]
+                         net (fo=2, routed)           0.975     8.306    pipe_u/IF_ID_stage/u_id_ex/execute/sel0[30]
+    SLICE_X39Y194        LUT6 (Prop_lut6_I3_O)        0.302     8.608 r  pipe_u/IF_ID_stage/u_id_ex/fetch_pc[31]_i_15/O
+                         net (fo=1, routed)           0.447     9.055    pipe_u/IF_ID_stage/u_id_ex/fetch_pc[31]_i_15_n_0
+    SLICE_X43Y192        LUT6 (Prop_lut6_I3_O)        0.124     9.179 r  pipe_u/IF_ID_stage/u_id_ex/fetch_pc[31]_i_14_comp_1/O
+                         net (fo=2, routed)           0.323     9.502    pipe_u/IF_ID_stage/u_id_ex/fetch_pc[31]_i_14_n_0
+    SLICE_X42Y193        LUT6 (Prop_lut6_I0_O)        0.124     9.626 f  pipe_u/IF_ID_stage/u_id_ex/fetch_pc[31]_i_7/O
+                         net (fo=32, routed)          0.726    10.352    pipe_u/IF_ID_stage/u_id_ex/fetch_pc[31]_i_7_n_0
+    SLICE_X42Y195        LUT6 (Prop_lut6_I1_O)        0.124    10.476 r  pipe_u/IF_ID_stage/u_id_ex/fetch_pc[12]_i_4/O
+                         net (fo=1, routed)           0.306    10.782    pipe_u/IF_ID_stage/u_id_ex/fetch_pc[12]_i_4_n_0
+    SLICE_X42Y196        LUT5 (Prop_lut5_I2_O)        0.124    10.906 r  pipe_u/IF_ID_stage/u_id_ex/fetch_pc[12]_i_1/O
+                         net (fo=1, routed)           0.000    10.906    pipe_u/p_1_in_31[12]
+    SLICE_X42Y196        FDCE                                         r  pipe_u/fetch_pc_reg[12]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        5.000     5.000 r  
+                                                      0.000     5.000 r  clk (IN)
+                         net (fo=2400, unset)         0.924     5.924    pipe_u/clk
+    SLICE_X42Y196        FDCE                                         r  pipe_u/fetch_pc_reg[12]/C
+                         clock pessimism              0.000     5.924    
+                         clock uncertainty           -0.035     5.889    
+    SLICE_X42Y196        FDCE (Setup_fdce_C_D)        0.077     5.966    pipe_u/fetch_pc_reg[12]
+  -------------------------------------------------------------------
+                         required time                          5.966    
+                         arrival time                         -10.906    
+  -------------------------------------------------------------------
+                         slack                                 -4.940    
+
+
+
+
