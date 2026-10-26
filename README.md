@@ -9,3 +9,185 @@ RV32I processor split from the 3-stage course design into 8 stages:
 ```
 
 with a 64-entry BTB + 2-bit predictor, a 1 KB L1 I-cache and a 1 KB write-back L1 D-cache in front of a slow (25-cycle) main memory.Every configuration is checked instruction by instruction against a reference model, and the 3-stage is measured with the same programs and the same Vivado flow for comparison.
+
+## Quick start (Git Bash, in this folder)
+
+The `Makefile` calls the scripts in `sw/`, `sim/`, `timing/`, `fpga/` and
+`results/`. Simulation targets write their CSV to `build/make_*.csv`, never
+to `results/`.
+
+```
+make help                     # list all targets
+
+# run programs (every committed instruction checked against the reference model)
+make addition                 # course programs: addition, sort, negative, fibonacci, xor
+make bsort                    # any program: bsort crc32 sieve transpose listchase fibrec bsearch
+make hazards                  # directed tests: hazards byteload isa_selfcheck nohazard btb_alias
+make bsort CFG=r6             # any configuration r2..r6 (default r3)
+make all-progs CFG=r6         # every program on one configuration
+make compare PROG=fibonacci   # same program on the 3-stage and the 8-stage
+make trace PROG=hazards       # cycle-by-cycle pipeline trace (LINES=80 for more)
+
+# test suites
+make units                    # all module unit tests in sim/unit/ (stages, memories, caches, BTB)
+make unit TB=tb_bpu           # one unit test; parameters: make unit TB=tb_icache P="L=50 LINES=256"
+make units-sweep              # memory unit tests at latency 1/10/50 and 256 B / 4 KB caches
+make regress                  # all programs x r2..r6
+make sweep                    # cache studies: latency 10/50, write-through, 256 B and 4 KB caches
+make fuzz N=20 SEED=1         # N random programs x r2..r6 (DENSE=1: dense data dependencies)
+make fuzz3 N=20               # random programs on the 3-stage and the 8-stage: same checksum
+make boardsim                 # board top level (clock gate, step mode), PROG=bsort by default
+make boardsim PROG=lab_addition LAB=1   # the same for the lab-style board build
+make check                    # units + regress + fuzz N=20: run before every merge
+make coverage                 # which instructions / forwarding cases the tests reach -> build/coverage.md
+
+# build and measure
+make programs                 # recompile all programs (needs riscv-none-elf-gcc)
+make timing CFGS="r1 r3"      # Vivado Fmax/area (slow; writes results/timing_results.csv)
+make stage-paths CFG=r3       # slowest path ending in each stage (after make timing)
+make bitstream PROG=bsort     # Nexys A7 bitstream -> build/fpga/riscv8_demo.bit
+make bitstream-lab            # lab-style board demo (PC on the LEDs) -> build/fpga/riscv8_lab.bit
+make tables                   # rebuild results/RESULTS.md from the CSV files
+make clean                    # delete simulation outputs (keeps programs and the bitstream)
+```
+
+## Folders
+
+| Folder | Contents |
+|---|---|
+| `rtl/` | the design (see below) |
+| `sim/` | testbenches, reference model, run scripts |
+| `sim/unit/` | one self-checking testbench per module + `run_unit.sh` (`make units`) |
+| `sw/` | programs: course programs, benchmarks, directed tests, build script |
+| `sw/fuzz/` | random program generator `gen_fuzz.py` (run by `sim/run_fuzz.sh`, `make fuzz`) |
+| `sw/board/` | ready-made program for the lab-style board demo |
+| `demo/` | `terminal_demo.sh`: the terminal demo, step by step |
+| `docs/` | short design notes and study results, one topic per file (see `docs/README.md`) |
+| `baseline3/` | the 3-stage processor used as the comparison baseline (configuration r1) |
+| `timing/` | Vivado synthesis/place/route scripts for Fmax and area |
+| `fpga/` | Nexys A7-100T demo (top level, pins, bitstream script) |
+| `results/` | CSV results, regression logs, Vivado reports and `make_tables.sh` (builds `RESULTS.md`) |
+| `build/` | generated files (programs, simulations, Vivado runs); can be deleted |
+
+## Design files (`rtl/`)
+
+| File | What it is |
+|---|---|
+| `core8.v` | pipeline top level: wires the 8 stages, register-file clear after reset, global stall/redirect control, events |
+| `if1_stage.v` | IF1: PC register, BTB lookup (`bpu`), next PC |
+| `if2_stage.v` | IF2: fetch register (PC + prediction); the instruction comes from the instruction port |
+| `id_stage.v` | ID: decode, immediate, register file, bypass, load-use hazard, forward selects |
+| `ex1_stage.v` | EX1: forwarding mux, ALU, branch compare, address and jump target |
+| `ex2_stage.v` | EX2: prediction check / redirect, predictor update, store byte enables |
+| `mem1_stage.v` | MEM1: data-port request |
+| `mem2_stage.v` | MEM2: load alignment and sign extension |
+| `wb_stage.v` | WB: register write, commit, illegal-instruction flag |
+| `bpu.v` | branch prediction unit: direct-mapped BTB with 2-bit counters (lookup in IF1, update in EX2) |
+| `regfile.v` | 32x32 register file in LUTRAM (cleared in 32 cycles after reset) |
+| `iport.v` | instruction side: `iport_tcm` (1-cycle memory), `icache` (L1 I-cache), `iport_unc` (uncached) |
+| `dport.v` | data side: `dport_tcm`, `dcache` (write-through + write buffer), `dport_unc` (uncached) |
+| `dcache_wb.v` | default L1 D-cache: write-back + write-allocate, early tag lookup in EX2 |
+| `slow_mem.v` | main memory with configurable latency and 4-word bursts (stands in for DDR2) |
+| `soc8.v` | core + chosen memory system + 13 performance counters |
+| `rv8_defs.vh` | opcode / funct3 constants |
+
+`soc8` parameters:
+
+| Parameter | Meaning | Default |
+|---|---|---|
+| `BP_EN` | 1 = BTB + 2-bit predictor, 0 = predict not-taken | 1 |
+| `MEM_MODE` | 0 = on-chip 1-cycle memories, 1 = L1 caches + slow memory, 2 = uncached slow memory | 0 |
+| `LATENCY` | main-memory latency in cycles | 25 |
+| `IC_LINES`, `DC_LINES` | cache lines of 16 B (64 = 1 KB) | 64 |
+| `DC_WB` | D-cache policy: 1 = write-back, 0 = write-through | 1 |
+| `AW` | log2 of each memory's size in bytes (14 = 16 KB) | 14 |
+
+## Pipeline behaviour
+
+| Situation | Handling | Cost |
+|---|---|---|
+| ALU result used by the next instructions | bypassed in ID from EX2/MEM1/MEM2/WB, or forwarded in EX1 from EX2 | 0 cycles |
+| load result used by the next instruction | ID holds the instruction until the load reaches MEM2 | up to 3 cycles |
+| branch/jump predicted correctly | BTB redirects fetch in IF1 | 0 cycles |
+| branch/jump mispredicted | resolved in EX2, IF1..EX1 flushed | 4 cycles |
+| I-cache miss | front end waits, older instructions continue | 30 cycles at latency 25 |
+| D-cache miss | whole pipeline stalls (plus a write-back burst if the victim is dirty) | 31 cycles (clean) / 66 cycles (dirty) at latency 25 |
+
+## Configurations
+
+| Name | Configuration |
+|---|---|
+| r1 | 3-stage baseline |
+| r2 | 8-stage, predict not-taken, on-chip memory |
+| r3 | 8-stage + branch prediction, on-chip memory |
+| r4 | 8-stage + branch prediction + L1 caches, fast main memory (latency 1): cost of the caches |
+| r5 | 8-stage + branch prediction, no cache, slow main memory (latency 25): why caches are needed |
+| r6 | 8-stage + branch prediction + L1 caches, slow main memory (latency 25): benefit of the caches |
+
+## How to run the scripts directly (Git Bash, Vivado 2025.2)
+
+The quick way is `make` (see "Quick start" above). These are the scripts the
+Makefile calls; run them directly when you need their options. Without `-o`,
+`run_sim.sh` and `run_base3.sh` append to the official CSV files in `results/`.
+If Vivado is installed somewhere else, change `VIVADO_BIN` in the `Makefile`.
+
+```bash
+bash sw/build.sh                       # compile all programs -> build/progs/<name>/
+bash sim/run_sim.sh                    # all programs x r2..r6 -> results/sim_results.csv
+bash sim/run_sim.sh -c "r3" -p "bsort" # one program, one configuration
+bash sim/run_base3.sh                  # all programs on the 3-stage -> results/base3_results.csv
+bash timing/run_timing.sh              # Vivado Fmax/area for r1..r6 -> results/timing_results.csv
+bash results/make_tables.sh            # result tables -> results/RESULTS.md
+bash fpga/build_bitstream.sh bsort     # board demo -> build/fpga/riscv8_demo.bit
+bash fpga/build_bitstream.sh lab_addition 0   # lab-style board demo -> build/fpga/riscv8_lab.bit
+```
+
+Results kept in `results/`: `sim_results.csv` (r2-r6), `base3_results.csv`
+(r1), `sweep_results.csv` (latency / policy / size sweeps),
+`timing_results.csv`, `timing_reports/<configuration>/` (Vivado reports and
+the Tcl used), `fuzz_results.csv` (random programs), the regression logs
+`regress_*.log` and `RESULTS.md` (all tables). Ready bitstreams are in
+`fpga/`: `riscv8_demo.bit` (bsort) and `riscv8_lab.bit` (lab-style demo).
+
+Each simulation prints one line, e.g.
+`RESULT status=PASS cycles=217885 instret=133372 ctrl=40140 mispred=6360 ...`.
+A run passes only if every committed instruction (PC, register write,
+store) matched the reference model (`sim/iss.vh`).
+Extra configurations can be given inline:
+`-c "r6_l50=BP_EN=1,MEM_MODE=1,LATENCY=50"`.
+
+## Programs (`sw/`)
+
+| Group | Programs |
+|---|---|
+| course programs (`legacy/`, compiled at -O0) | code_addition, code_negative, code_sort, fibonacci, xor_test |
+| benchmarks (`bench/`, -O2) | bsort, crc32, sieve, transpose, listchase, fibrec, bsearch |
+| directed tests (`tests/`) | hazards, byteload, isa_selfcheck, nohazard, btb_alias |
+| board program (`board/`) | lab_addition (adds 100 + 2 and repeats; used by the lab-style board demo) |
+
+Benchmarks are linked with `start.S` + `link.ld`: code at address 0, data
+at 0x10000 (the memories decode only the low address bits), stack at the
+top of the 16 KB data memory. A program ends when it jumps to address 0.
+The 3-stage baseline has no AUIPC, so `hazards`, `isa_selfcheck`,
+`nohazard` and `btb_alias` run on the 8-stage only.
+
+## Board demo (Nexys A7-100T)
+
+| Control | Function |
+|---|---|
+| SW15-14 | 00 step (BTNC = one CPU clock), 01 slow (8 Hz, or 1 Hz with SW13 up), 1x full speed (100 MHz) |
+| SW13 | slow mode at 1 Hz |
+| SW12 | LED15..0 show the PC (bits 15..0) instead of the events below |
+| SW3-0 | value on the 7-segment display: 0 cycles, 1 instructions, 2 branches, 3 mispredicts, 4/5 I$ accesses/misses, 6/7 D$ accesses/misses, 8 load-use stalls, 9 I-miss stalls, A D-miss stalls, B taken, C D$ write-backs, D PC |
+| SW4 | display in decimal (0) or hex (1) |
+| BTNU | clear the counters |
+| CPU_RESETN | reset |
+| LED15..10 | taken, predicted taken, mispredict/flush, load-use stall, I-miss stall, D-miss stall |
+| LED9..0 | PC[11:2] |
+| RGB LD16 | D-cache: green hit, red miss |
+| RGB LD17 | branch: green predicted correctly, red mispredicted |
+
+`riscv8_demo.bit` uses 256 B caches so misses are easy to see.
+`riscv8_lab.bit` uses 1-cycle on-chip memory, so with SW12, SW13 and SW14 up
+the PC on the LEDs moves on every clock tick. Step-by-step instructions are
+in `docs/demo_script.md`.
