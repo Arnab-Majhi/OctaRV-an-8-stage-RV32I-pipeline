@@ -6,7 +6,6 @@
 // a conflicting line (same index, other tag) evicts and is refetched;
 // no memory request while redirect is high; miss penalty is reported.
 module tb_icache;
-
     parameter L = 25, LINES = 64;         // latency and cache size (P="L=50 LINES=256")
     localparam CONFLICT = (LINES * 16 <= 1024);   // 0x000 and 0x400 share a line
     reg clk = 0;  always #5 clk = ~clk;

@@ -126,8 +126,7 @@ module icache #(
 
     assign instr     = held ? hold : dout;
     assign stall     = !hit;
-    
-       assign ev_access = adv;
+    assign ev_access = adv;
     assign ev_miss   = start && rst_n;
 endmodule
 

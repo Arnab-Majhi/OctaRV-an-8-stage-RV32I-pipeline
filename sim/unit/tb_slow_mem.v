@@ -116,4 +116,3 @@ module tb_slow_mem;
     // watchdog: a test that hangs (a stall that never ends) fails instead of running forever
     initial begin #2_000_000; $display("FAIL tb_slow_mem timeout"); $finish; end
 endmodule
-

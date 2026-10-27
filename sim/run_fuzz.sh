@@ -66,3 +66,18 @@ fails=$(grep -c ',FAIL,' "$CSV" || true)
 grep -h '^MISMATCH' "$F"/run*.log || true
 echo "random programs: $total programs x $(echo $CFGS | wc -w) configurations = $runs runs, failures in $CSV: $fails"
 [ "$fails" -eq 0 ]
+
+if [ $THREE = 1 ]; then
+  C3="${CSV%.csv}_3stage.csv"
+  bash "$ROOT/sim/run_base3.sh" -d "$F/progs" -p "$PROGS" -o "$C3" | tail -1
+  # same final checksum on both processors (8-stage: first configuration given)
+  first=${CFGS%% *}
+  diff=0
+  for p in $PROGS; do
+    a8=$(grep "^$p,$first," "$CSV" | tail -1 | cut -d, -f17)
+    a3=$(grep "^$p," "$C3" | tail -1 | cut -d, -f5)
+    [ "$a8" = "$a3" ] || { echo "CHECKSUM DIFFERS $p: 8-stage $a8, 3-stage $a3"; diff=$((diff+1)); }
+  done
+  echo "3-stage vs 8-stage checksums: $N programs, $diff different"
+  [ $diff -eq 0 ]
+fi
