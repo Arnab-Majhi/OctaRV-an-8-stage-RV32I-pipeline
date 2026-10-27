@@ -207,6 +207,7 @@ module dcache #(
     
      assign ev_access = valid && (load || store) && adv;
     assign ev_miss   = r_start | (st_commit && !hit);   // load refills + store misses
+endmodule
 
 // -------------------------------------------------------------------------
 // Uncached data port: every load/store waits for main memory

@@ -178,3 +178,4 @@ module id_stage (
                    ((d_use1 && m1_rd == d_rs1) || (d_use2 && m1_rd == d_rs2));
 
     assign lu_hazard = id_v && (dep_ex1 || dep_ex2 || dep_m1);
+endmodule
