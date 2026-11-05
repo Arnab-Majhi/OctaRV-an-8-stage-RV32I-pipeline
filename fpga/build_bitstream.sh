@@ -18,13 +18,14 @@ else BIT=riscv8_demo; RPT=; fi
 
 W="$ROOT/build/fpga"
 mkdir -p "$W"; cd "$W"
-cp "$ROOT/build/progs/$PROG/imem.hex" "$ROOT/build/progs/$PROG/dmem.hex" .
+PD="$ROOT/build/progs"; [ -d "$PD/$PROG" ] || PD="$ROOT/build/progs_sa"
+cp "$PD/$PROG/imem.hex" "$PD/$PROG/dmem.hex" .
 
 cat > build.tcl <<EOF
 read_verilog [glob "$RW/rtl/*.v"]
 read_verilog [list "$RW/fpga/top_nexys.v"]
 read_xdc [list "$RW/fpga/nexys_a7.xdc"]
-synth_design -top top_nexys -part xc7a100tcsg324-1 -include_dirs [list "$RW/rtl"] -generic MEM_MODE=$MODE
+synth_design -top top_nexys -part xc7a100tcsg324-1 -include_dirs [list "$RW/rtl"] -generic MEM_MODE=$MODE -generic SA_EN=$SA
 opt_design
 place_design
 phys_opt_design
