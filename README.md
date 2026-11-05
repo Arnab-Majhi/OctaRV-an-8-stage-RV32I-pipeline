@@ -45,6 +45,9 @@ make boardsim                 # board top level (clock gate, step mode), PROG=bs
 make boardsim PROG=lab_addition LAB=1   # the same for the lab-style board build
 make check                    # units + regress + fuzz N=20: run before every merge
 make coverage                 # which instructions / forwarding cases the tests reach -> build/coverage.md
+make accel                    # systolic accelerator programs on s3..s6
+make accel-regress            # all normal programs with the accelerator present
+make boardsim PROG=matmul SA=1   # board top level with the accelerator
 
 # build and measure
 make programs                 # recompile all programs (needs riscv-none-elf-gcc)
