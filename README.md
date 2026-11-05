@@ -205,5 +205,7 @@ The 3-stage baseline has no AUIPC, so `hazards`, `isa_selfcheck`,
 
 `riscv8_demo.bit` uses 256 B caches so misses are easy to see.
 `riscv8_lab.bit` uses 1-cycle on-chip memory, so with SW12, SW13 and SW14 up
-the PC on the LEDs moves on every clock tick. Step-by-step instructions are
-in `docs/demo_script.md`.
+the PC on the LEDs moves on every clock tick. `riscv8_sa.bit` runs `matmul`:
+at full speed in hex (SW15, SW4 up), SW3-0 = E shows `0000600D` when the
+accelerator's results equal the software's. Step-by-step instructions are in
+`docs/demo_script.md`.
