@@ -20,3 +20,13 @@ module sa_top (
     wire         clr;
     wire [511:0] c_flat;
 
+    sa_ctrl u_ctrl (
+        .clk(clk), .rst_n(rst_n), .start(start), .a_flat(a_flat), .b_flat(b_flat),
+        .a_west(a_west), .b_north(b_north), .clr(clr), .busy(busy), .done(done),
+        .cycles(cycles), .c_we(c_we), .c_idx(c_idx));
+
+    sa_array4x4 u_array (
+        .clk(clk), .clr(clr), .a_west(a_west), .b_north(b_north), .c_flat(c_flat));
+
+    assign c_data = c_flat[32*c_idx +: 32];
+endmodule
