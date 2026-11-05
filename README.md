@@ -55,6 +55,7 @@ make timing CFGS="r1 r3"      # Vivado Fmax/area (slow; writes results/timing_re
 make stage-paths CFG=r3       # slowest path ending in each stage (after make timing)
 make bitstream PROG=bsort     # Nexys A7 bitstream -> build/fpga/riscv8_demo.bit
 make bitstream-lab            # lab-style board demo (PC on the LEDs) -> build/fpga/riscv8_lab.bit
+make bitstream-sa             # accelerator board demo -> build/fpga/riscv8_sa.bit
 make tables                   # rebuild results/RESULTS.md from the CSV files
 make clean                    # delete simulation outputs (keeps programs and the bitstream)
 ```
@@ -69,6 +70,7 @@ make clean                    # delete simulation outputs (keeps programs and th
 | `sw/` | programs: course programs, benchmarks, directed tests, build script |
 | `sw/fuzz/` | random program generator `gen_fuzz.py` (run by `sim/run_fuzz.sh`, `make fuzz`) |
 | `sw/board/` | ready-made program for the lab-style board demo |
+| `sw/accel/` | programs that use the systolic accelerator |
 | `demo/` | `terminal_demo.sh`: the terminal demo, step by step |
 | `docs/` | short design notes and study results, one topic per file (see `docs/README.md`) |
 | `baseline3/` | the 3-stage processor used as the comparison baseline (configuration r1) |
