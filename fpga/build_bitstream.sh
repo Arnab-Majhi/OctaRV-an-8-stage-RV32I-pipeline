@@ -11,7 +11,10 @@ RW="$(cd "$ROOT" && pwd -W)"
 VIVADO="/c/AMDDesignTools/2025.2/Vivado/bin/vivado.bat"
 PROG="${1:-bsort}"
 MODE="${2:-1}"
-if [ "$MODE" = 0 ]; then BIT=riscv8_lab; RPT=lab_; else BIT=riscv8_demo; RPT=; fi
+SA="${3:-0}"
+if [ "$SA" = 1 ]; then BIT=riscv8_sa; RPT=sa_
+elif [ "$MODE" = 0 ]; then BIT=riscv8_lab; RPT=lab_
+else BIT=riscv8_demo; RPT=; fi
 
 W="$ROOT/build/fpga"
 mkdir -p "$W"; cd "$W"
