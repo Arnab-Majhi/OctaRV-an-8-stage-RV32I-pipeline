@@ -179,6 +179,7 @@ Extra configurations can be given inline:
 | benchmarks (`bench/`, -O2) | bsort, crc32, sieve, transpose, listchase, fibrec, bsearch |
 | directed tests (`tests/`) | hazards, byteload, isa_selfcheck, nohazard, btb_alias |
 | board program (`board/`) | lab_addition (adds 100 + 2 and repeats; used by the lab-style board demo) |
+| accelerator programs (`accel/`, -O2, need `SA_EN = 1`) | matmul (hardware checked against software), matmul_hw, matmul_sw (one multiplication each, to compare cycles) |
 
 Benchmarks are linked with `start.S` + `link.ld`: code at address 0, data
 at 0x10000 (the memories decode only the low address bits), stack at the
@@ -193,7 +194,7 @@ The 3-stage baseline has no AUIPC, so `hazards`, `isa_selfcheck`,
 | SW15-14 | 00 step (BTNC = one CPU clock), 01 slow (8 Hz, or 1 Hz with SW13 up), 1x full speed (100 MHz) |
 | SW13 | slow mode at 1 Hz |
 | SW12 | LED15..0 show the PC (bits 15..0) instead of the events below |
-| SW3-0 | value on the 7-segment display: 0 cycles, 1 instructions, 2 branches, 3 mispredicts, 4/5 I$ accesses/misses, 6/7 D$ accesses/misses, 8 load-use stalls, 9 I-miss stalls, A D-miss stalls, B taken, C D$ write-backs, D PC |
+| SW3-0 | value on the 7-segment display: 0 cycles, 1 instructions, 2 branches, 3 mispredicts, 4/5 I$ accesses/misses, 6/7 D$ accesses/misses, 8 load-use stalls, 9 I-miss stalls, A D-miss stalls, B taken, C D$ write-backs, D PC, E accelerator USER register, F accelerator cycles |
 | SW4 | display in decimal (0) or hex (1) |
 | BTNU | clear the counters |
 | CPU_RESETN | reset |
