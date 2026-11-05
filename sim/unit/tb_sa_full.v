@@ -58,3 +58,26 @@ module tb_sa_full;
 
     integer ii, jj, x, y, n;
     integer ext [0:4];
+    initial begin
+        ext[0] = -128; ext[1] = 127; ext[2] = 0; ext[3] = 1; ext[4] = -1;
+        repeat (12) @(negedge clk);
+        rst_n = 1;
+        repeat (2) @(negedge clk);
+
+        for (x = 0; x < 5; x = x + 1)
+            for (y = 0; y < 5; y = y + 1) begin
+                for (ii = 0; ii < 4; ii = ii + 1)
+                    for (jj = 0; jj < 4; jj = jj + 1) begin A[ii][jj] = ext[x]; B[ii][jj] = ext[y]; end
+                run_one;
+            end
+        for (n = 0; n < N; n = n + 1) begin
+            for (ii = 0; ii < 4; ii = ii + 1)
+                for (jj = 0; jj < 4; jj = jj + 1) begin A[ii][jj] = $random(seed); B[ii][jj] = $random(seed); end
+            run_one;
+        end
+
+        if (errors == 0) $display("PASS tb_sa_full (%0d matrices, %0d results checked)", runs, runs * 16);
+        else             $display("FAIL tb_sa_full errors=%0d", errors);
+        $finish;
+    end
+
