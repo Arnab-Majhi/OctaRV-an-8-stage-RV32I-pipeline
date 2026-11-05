@@ -8,7 +8,12 @@ RV32I processor split from the 3-stage course design into 8 stages:
  BTB     arrives regfile adders resolve request  align    write
 ```
 
-with a 64-entry BTB + 2-bit predictor, a 1 KB L1 I-cache and a 1 KB write-back L1 D-cache in front of a slow (25-cycle) main memory.Every configuration is checked instruction by instruction against a reference model, and the 3-stage is measured with the same programs and the same Vivado flow for comparison.
+with a 64-entry branch target buffer (BTB) and 2-bit predictor, a 1 KB L1
+instruction cache and a 1 KB write-back L1 data cache in front of a slow
+(25-cycle) main memory, plus an optional 4x4 systolic matrix accelerator.
+Every configuration is checked instruction by instruction against a
+reference model. A 3-stage RV32I processor runs the same programs through
+the same Vivado flow, for comparison.
 
 ## Quick start (Git Bash, in this folder)
 
@@ -40,6 +45,9 @@ make boardsim                 # board top level (clock gate, step mode), PROG=bs
 make boardsim PROG=lab_addition LAB=1   # the same for the lab-style board build
 make check                    # units + regress + fuzz N=20: run before every merge
 make coverage                 # which instructions / forwarding cases the tests reach -> build/coverage.md
+make accel                    # systolic accelerator programs on s3..s6
+make accel-regress            # all normal programs with the accelerator present
+make boardsim PROG=matmul SA=1   # board top level with the accelerator
 
 # build and measure
 make programs                 # recompile all programs (needs riscv-none-elf-gcc)
@@ -47,6 +55,7 @@ make timing CFGS="r1 r3"      # Vivado Fmax/area (slow; writes results/timing_re
 make stage-paths CFG=r3       # slowest path ending in each stage (after make timing)
 make bitstream PROG=bsort     # Nexys A7 bitstream -> build/fpga/riscv8_demo.bit
 make bitstream-lab            # lab-style board demo (PC on the LEDs) -> build/fpga/riscv8_lab.bit
+make bitstream-sa             # accelerator board demo -> build/fpga/riscv8_sa.bit
 make tables                   # rebuild results/RESULTS.md from the CSV files
 make clean                    # delete simulation outputs (keeps programs and the bitstream)
 ```
@@ -61,6 +70,7 @@ make clean                    # delete simulation outputs (keeps programs and th
 | `sw/` | programs: course programs, benchmarks, directed tests, build script |
 | `sw/fuzz/` | random program generator `gen_fuzz.py` (run by `sim/run_fuzz.sh`, `make fuzz`) |
 | `sw/board/` | ready-made program for the lab-style board demo |
+| `sw/accel/` | programs that use the systolic accelerator |
 | `demo/` | `terminal_demo.sh`: the terminal demo, step by step |
 | `docs/` | short design notes and study results, one topic per file (see `docs/README.md`) |
 | `baseline3/` | the 3-stage processor used as the comparison baseline (configuration r1) |
@@ -89,6 +99,7 @@ make clean                    # delete simulation outputs (keeps programs and th
 | `dcache_wb.v` | default L1 D-cache: write-back + write-allocate, early tag lookup in EX2 |
 | `slow_mem.v` | main memory with configurable latency and 4-word bursts (stands in for DDR2) |
 | `soc8.v` | core + chosen memory system + 13 performance counters |
+| `sa_pe.v`, `sa_array4x4.v`, `sa_ctrl.v`, `sa_top.v`, `sa_mmio.v` | 4x4 systolic matrix accelerator: processing element, grid, control, top, CPU registers (`docs/accelerator.md`) |
 | `rv8_defs.vh` | opcode / funct3 constants |
 
 `soc8` parameters:
@@ -101,6 +112,7 @@ make clean                    # delete simulation outputs (keeps programs and th
 | `IC_LINES`, `DC_LINES` | cache lines of 16 B (64 = 1 KB) | 64 |
 | `DC_WB` | D-cache policy: 1 = write-back, 0 = write-through | 1 |
 | `AW` | log2 of each memory's size in bytes (14 = 16 KB) | 14 |
+| `SA_EN` | 1 = systolic accelerator at `0x0002_0000` (`docs/mmio_map.md`) | 0 |
 
 ## Pipeline behaviour
 
@@ -123,6 +135,7 @@ make clean                    # delete simulation outputs (keeps programs and th
 | r4 | 8-stage + branch prediction + L1 caches, fast main memory (latency 1): cost of the caches |
 | r5 | 8-stage + branch prediction, no cache, slow main memory (latency 25): why caches are needed |
 | r6 | 8-stage + branch prediction + L1 caches, slow main memory (latency 25): benefit of the caches |
+| s3, s4, s5, s6 | r3, r4, r5, r6 with the systolic accelerator |
 
 ## How to run the scripts directly (Git Bash, Vivado 2025.2)
 
@@ -140,14 +153,16 @@ bash timing/run_timing.sh              # Vivado Fmax/area for r1..r6 -> results/
 bash results/make_tables.sh            # result tables -> results/RESULTS.md
 bash fpga/build_bitstream.sh bsort     # board demo -> build/fpga/riscv8_demo.bit
 bash fpga/build_bitstream.sh lab_addition 0   # lab-style board demo -> build/fpga/riscv8_lab.bit
+bash fpga/build_bitstream.sh matmul 1 1       # accelerator board demo -> build/fpga/riscv8_sa.bit
 ```
 
 Results kept in `results/`: `sim_results.csv` (r2-r6), `base3_results.csv`
 (r1), `sweep_results.csv` (latency / policy / size sweeps),
 `timing_results.csv`, `timing_reports/<configuration>/` (Vivado reports and
-the Tcl used), `fuzz_results.csv` (random programs), the regression logs
-`regress_*.log` and `RESULTS.md` (all tables). Ready bitstreams are in
-`fpga/`: `riscv8_demo.bit` (bsort) and `riscv8_lab.bit` (lab-style demo).
+the Tcl used), `fuzz_results.csv` (random programs), `accel_results.csv`
+(accelerator programs), the regression logs `regress_*.log` and `RESULTS.md`
+(all tables). Ready bitstreams are in `fpga/`: `riscv8_demo.bit` (bsort) and
+`riscv8_lab.bit` (lab-style demo). `make bitstream-sa` builds `riscv8_sa.bit` (accelerator).
 
 Each simulation prints one line, e.g.
 `RESULT status=PASS cycles=217885 instret=133372 ctrl=40140 mispred=6360 ...`.
@@ -164,6 +179,7 @@ Extra configurations can be given inline:
 | benchmarks (`bench/`, -O2) | bsort, crc32, sieve, transpose, listchase, fibrec, bsearch |
 | directed tests (`tests/`) | hazards, byteload, isa_selfcheck, nohazard, btb_alias |
 | board program (`board/`) | lab_addition (adds 100 + 2 and repeats; used by the lab-style board demo) |
+| accelerator programs (`accel/`, -O2, need `SA_EN = 1`) | matmul (hardware checked against software), matmul_hw, matmul_sw (one multiplication each, to compare cycles) |
 
 Benchmarks are linked with `start.S` + `link.ld`: code at address 0, data
 at 0x10000 (the memories decode only the low address bits), stack at the
@@ -178,7 +194,7 @@ The 3-stage baseline has no AUIPC, so `hazards`, `isa_selfcheck`,
 | SW15-14 | 00 step (BTNC = one CPU clock), 01 slow (8 Hz, or 1 Hz with SW13 up), 1x full speed (100 MHz) |
 | SW13 | slow mode at 1 Hz |
 | SW12 | LED15..0 show the PC (bits 15..0) instead of the events below |
-| SW3-0 | value on the 7-segment display: 0 cycles, 1 instructions, 2 branches, 3 mispredicts, 4/5 I$ accesses/misses, 6/7 D$ accesses/misses, 8 load-use stalls, 9 I-miss stalls, A D-miss stalls, B taken, C D$ write-backs, D PC |
+| SW3-0 | value on the 7-segment display: 0 cycles, 1 instructions, 2 branches, 3 mispredicts, 4/5 I$ accesses/misses, 6/7 D$ accesses/misses, 8 load-use stalls, 9 I-miss stalls, A D-miss stalls, B taken, C D$ write-backs, D PC, E accelerator USER register, F accelerator cycles |
 | SW4 | display in decimal (0) or hex (1) |
 | BTNU | clear the counters |
 | CPU_RESETN | reset |
@@ -189,5 +205,7 @@ The 3-stage baseline has no AUIPC, so `hazards`, `isa_selfcheck`,
 
 `riscv8_demo.bit` uses 256 B caches so misses are easy to see.
 `riscv8_lab.bit` uses 1-cycle on-chip memory, so with SW12, SW13 and SW14 up
-the PC on the LEDs moves on every clock tick. Step-by-step instructions are
-in `docs/demo_script.md`.
+the PC on the LEDs moves on every clock tick. `riscv8_sa.bit` runs `matmul`:
+at full speed in hex (SW15, SW4 up), SW3-0 = E shows `0000600D` when the
+accelerator's results equal the software's. Step-by-step instructions are in
+`docs/demo_script.md`.
