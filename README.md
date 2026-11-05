@@ -99,6 +99,7 @@ make clean                    # delete simulation outputs (keeps programs and th
 | `dcache_wb.v` | default L1 D-cache: write-back + write-allocate, early tag lookup in EX2 |
 | `slow_mem.v` | main memory with configurable latency and 4-word bursts (stands in for DDR2) |
 | `soc8.v` | core + chosen memory system + 13 performance counters |
+| `sa_pe.v`, `sa_array4x4.v`, `sa_ctrl.v`, `sa_top.v`, `sa_mmio.v` | 4x4 systolic matrix accelerator: processing element, grid, control, top, CPU registers (`docs/accelerator.md`) |
 | `rv8_defs.vh` | opcode / funct3 constants |
 
 `soc8` parameters:
@@ -111,6 +112,7 @@ make clean                    # delete simulation outputs (keeps programs and th
 | `IC_LINES`, `DC_LINES` | cache lines of 16 B (64 = 1 KB) | 64 |
 | `DC_WB` | D-cache policy: 1 = write-back, 0 = write-through | 1 |
 | `AW` | log2 of each memory's size in bytes (14 = 16 KB) | 14 |
+| `SA_EN` | 1 = systolic accelerator at `0x0002_0000` (`docs/mmio_map.md`) | 0 |
 
 ## Pipeline behaviour
 
