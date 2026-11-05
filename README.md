@@ -135,6 +135,7 @@ make clean                    # delete simulation outputs (keeps programs and th
 | r4 | 8-stage + branch prediction + L1 caches, fast main memory (latency 1): cost of the caches |
 | r5 | 8-stage + branch prediction, no cache, slow main memory (latency 25): why caches are needed |
 | r6 | 8-stage + branch prediction + L1 caches, slow main memory (latency 25): benefit of the caches |
+| s3, s4, s5, s6 | r3, r4, r5, r6 with the systolic accelerator |
 
 ## How to run the scripts directly (Git Bash, Vivado 2025.2)
 
@@ -152,6 +153,7 @@ bash timing/run_timing.sh              # Vivado Fmax/area for r1..r6 -> results/
 bash results/make_tables.sh            # result tables -> results/RESULTS.md
 bash fpga/build_bitstream.sh bsort     # board demo -> build/fpga/riscv8_demo.bit
 bash fpga/build_bitstream.sh lab_addition 0   # lab-style board demo -> build/fpga/riscv8_lab.bit
+bash fpga/build_bitstream.sh matmul 1 1       # accelerator board demo -> build/fpga/riscv8_sa.bit
 ```
 
 Results kept in `results/`: `sim_results.csv` (r2-r6), `base3_results.csv`
