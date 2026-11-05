@@ -24,3 +24,31 @@ module tb_sa_top;
         ndrain <= ndrain + 1;
     end
 
+    task run_check;
+        integer i, j, k, want;
+        reg signed [7:0] ea, eb;
+        begin
+            ndrain = 0;
+            @(negedge clk) start = 1;
+            @(negedge clk) start = 0;
+            if (!busy || done) begin errors = errors + 1; $display("ERROR not busy after START"); end
+            while (!done) @(negedge clk);
+            if (busy) begin errors = errors + 1; $display("ERROR busy together with done"); end
+            if (cycles !== 29) begin errors = errors + 1; $display("ERROR cycles=%0d, want 29", cycles); end
+            if (ndrain !== 16) begin errors = errors + 1; $display("ERROR drained %0d words", ndrain); end
+            for (i = 0; i < 4; i = i + 1)
+                for (j = 0; j < 4; j = j + 1) begin
+                    want = 0;
+                    for (k = 0; k < 4; k = k + 1) begin
+                        ea = af[8*(4*i + k) +: 8];
+                        eb = bf[8*(4*k + j) +: 8];
+                        want = want + ea * eb;
+                    end
+                    if ($signed(got[4*i + j]) !== want) begin
+                        errors = errors + 1;
+                        $display("ERROR run %0d C[%0d][%0d]=%0d, want %0d", runs, i, j, $signed(got[4*i + j]), want);
+                    end
+                end
+            runs = runs + 1;
+        end
+    endtask
