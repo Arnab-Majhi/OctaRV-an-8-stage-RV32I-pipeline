@@ -8,7 +8,12 @@ RV32I processor split from the 3-stage course design into 8 stages:
  BTB     arrives regfile adders resolve request  align    write
 ```
 
-with a 64-entry BTB + 2-bit predictor, a 1 KB L1 I-cache and a 1 KB write-back L1 D-cache in front of a slow (25-cycle) main memory.Every configuration is checked instruction by instruction against a reference model, and the 3-stage is measured with the same programs and the same Vivado flow for comparison.
+with a 64-entry branch target buffer (BTB) and 2-bit predictor, a 1 KB L1
+instruction cache and a 1 KB write-back L1 data cache in front of a slow
+(25-cycle) main memory, plus an optional 4x4 systolic matrix accelerator.
+Every configuration is checked instruction by instruction against a
+reference model. A 3-stage RV32I processor runs the same programs through
+the same Vivado flow, for comparison.
 
 ## Quick start (Git Bash, in this folder)
 
