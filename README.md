@@ -159,9 +159,10 @@ bash fpga/build_bitstream.sh matmul 1 1       # accelerator board demo -> build/
 Results kept in `results/`: `sim_results.csv` (r2-r6), `base3_results.csv`
 (r1), `sweep_results.csv` (latency / policy / size sweeps),
 `timing_results.csv`, `timing_reports/<configuration>/` (Vivado reports and
-the Tcl used), `fuzz_results.csv` (random programs), the regression logs
-`regress_*.log` and `RESULTS.md` (all tables). Ready bitstreams are in
-`fpga/`: `riscv8_demo.bit` (bsort) and `riscv8_lab.bit` (lab-style demo).
+the Tcl used), `fuzz_results.csv` (random programs), `accel_results.csv`
+(accelerator programs), the regression logs `regress_*.log` and `RESULTS.md`
+(all tables). Ready bitstreams are in `fpga/`: `riscv8_demo.bit` (bsort) and
+`riscv8_lab.bit` (lab-style demo). `make bitstream-sa` builds `riscv8_sa.bit` (accelerator).
 
 Each simulation prints one line, e.g.
 `RESULT status=PASS cycles=217885 instret=133372 ctrl=40140 mispred=6360 ...`.
