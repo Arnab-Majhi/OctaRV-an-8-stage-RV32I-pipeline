@@ -1,9 +1,10 @@
 #!/bin/bash
-# build_bitstream.sh [program] [mem_mode]
+# build_bitstream.sh [program] [mem_mode] [sa_en]
 # Builds the Nexys A7-100T demo bitstream with the given program (default
 # bsort) preloaded in the main memory.
 #   mem_mode 1 (default): caches + 25-cycle memory -> build/fpga/riscv8_demo.bit
 #   mem_mode 0: 1-cycle on-chip memory, lab demo  -> build/fpga/riscv8_lab.bit
+#   sa_en 1: with the systolic accelerator        -> build/fpga/riscv8_sa.bit
 set -e
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 RW="$(cd "$ROOT" && pwd -W)"
