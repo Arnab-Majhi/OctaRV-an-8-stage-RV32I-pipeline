@@ -81,3 +81,7 @@ module tb_sa_full;
         $finish;
     end
 
+    initial begin
+        #100000000 $display("FAIL tb_sa_full timeout"); $finish;
+    end
+endmodule
