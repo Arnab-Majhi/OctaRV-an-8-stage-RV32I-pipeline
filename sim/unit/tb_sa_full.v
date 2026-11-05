@@ -32,3 +32,29 @@ module tb_sa_full;
         end
     endtask
 
+    task run_one;
+        integer i, j, k, want;
+        begin
+            for (i = 0; i < 4; i = i + 1) begin
+                wr(8'h10 + 4*i, {A[i][3], A[i][2], A[i][1], A[i][0]});
+                wr(8'h20 + 4*i, {B[i][3], B[i][2], B[i][1], B[i][0]});
+            end
+            wr(8'h00, 32'h1);
+            rd(8'h04);
+            while (!rdata[0]) rd(8'h04);
+            for (i = 0; i < 4; i = i + 1)
+                for (j = 0; j < 4; j = j + 1) begin
+                    want = 0;
+                    for (k = 0; k < 4; k = k + 1) want = want + A[i][k] * B[k][j];
+                    rd(8'h40 + 16*i + 4*j);
+                    if ($signed(rdata) !== want) begin
+                        errors = errors + 1;
+                        $display("ERROR matrix %0d C[%0d][%0d]=%0d, want %0d", runs, i, j, $signed(rdata), want);
+                    end
+                end
+            runs = runs + 1;
+        end
+    endtask
+
+    integer ii, jj, x, y, n;
+    integer ext [0:4];
