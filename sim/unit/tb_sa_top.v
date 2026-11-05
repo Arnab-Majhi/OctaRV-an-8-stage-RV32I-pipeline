@@ -52,3 +52,23 @@ module tb_sa_top;
             runs = runs + 1;
         end
     endtask
+
+    localparam [127:0] IDENT = 128'h01000000_00010000_00000100_00000001;
+    localparam [127:0] M1    = 128'h0E_F3_0C_F5_08_07_06_05_C0_40_80_7F_FC_03_FE_01;
+    localparam [127:0] M2    = 128'h04_03_02_01_80_7F_80_7F_B0_46_C4_32_06_F9_08_F7;
+    reg [31:0] keep;
+    initial begin
+        repeat (12) @(negedge clk);
+        rst_n = 1;
+        repeat (2) @(negedge clk);
+        if (busy || done) begin errors = errors + 1; $display("ERROR not idle after reset"); end
+
+        af = IDENT; bf = M2;  run_check;     // I x B = B
+        af = M1;    bf = IDENT; run_check;   // A x I = A
+        af = M1;    bf = 0;   run_check;     // A x 0 = 0
+        af = {16{8'h01}}; bf = {16{8'h01}}; run_check;
+        af = {16{8'h80}}; bf = {16{8'h80}}; run_check;   // largest result: 65,536
+        af = {16{8'h80}}; bf = {16{8'h7F}}; run_check;
+        af = M1;    bf = M2;  run_check;
+        af = M2;    bf = M1;  run_check;     // A x B != B x A
+
