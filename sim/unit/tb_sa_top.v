@@ -72,3 +72,22 @@ module tb_sa_top;
         af = M1;    bf = M2;  run_check;
         af = M2;    bf = M1;  run_check;     // A x B != B x A
 
+        // START while busy is ignored: same cycle count and the same results
+        af = M1; bf = M2;
+        ndrain = 0;
+        @(negedge clk) start = 1;
+        @(negedge clk) start = 0;
+        repeat (5) @(negedge clk);
+        start = 1; @(negedge clk) start = 0;
+        while (!done) @(negedge clk);
+        if (cycles !== 29) begin errors = errors + 1; $display("ERROR START while busy changed cycles to %0d", cycles); end
+
+        if (errors == 0) $display("PASS tb_sa_top (%0d matrices)", runs);
+        else             $display("FAIL tb_sa_top errors=%0d", errors);
+        $finish;
+    end
+
+    initial begin
+        #1000000 $display("FAIL tb_sa_top timeout"); $finish;
+    end
+endmodule
