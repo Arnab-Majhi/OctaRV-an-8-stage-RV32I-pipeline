@@ -44,3 +44,16 @@ static void matmul_software(const signed char A[4][4], const signed char B[4][4]
         }
 }
 
+static unsigned pack_row(const signed char *r) {
+    return (unsigned char)r[0] | ((unsigned)(unsigned char)r[1] << 8) |
+           ((unsigned)(unsigned char)r[2] << 16) | ((unsigned)(unsigned char)r[3] << 24);
+}
+
+static void matmul_hardware(const signed char A[4][4], const signed char B[4][4], int C[16]) {
+    for (int i = 0; i < 4; i++) SA[SA_A + i] = pack_row(A[i]);
+    for (int k = 0; k < 4; k++) SA[SA_B + k] = pack_row(B[k]);
+    SA[SA_CTRL] = 1;
+    while (!(SA[SA_STATUS] & 1)) ;
+    for (int i = 0; i < 16; i++) C[i] = (int)SA[SA_C + i];
+}
+
