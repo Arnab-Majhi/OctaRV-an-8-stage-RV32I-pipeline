@@ -17,6 +17,7 @@ LINES ?= 40
 LEGACY  := code_addition code_negative code_sort fibonacci xor_test
 BENCH   := bsort crc32 sieve transpose listchase fibrec bsearch
 TESTS   := hazards byteload isa_selfcheck nohazard btb_alias
+ACCEL   := matmul matmul_hw matmul_sw
 BOARD   := lab_addition
 PROGRAMS := $(LEGACY) $(BENCH) $(TESTS) $(BOARD)
 
@@ -38,7 +39,7 @@ SWEEP_PROGS ?= $(BENCH)
 VIVADO_BIN := /c/AMDDesignTools/2025.2/Vivado/bin
 
 .PHONY: help programs sim unit units units-sweep sweep boardsim all-progs addition sort negative fibonacci xor \
-        $(PROGRAMS) trace regress base3 compare timing stage-paths bitstream bitstream-lab tables clean fuzz fuzz3 check coverage
+        $(PROGRAMS) trace regress base3 compare timing stage-paths bitstream bitstream-lab bitstream-sa accel accel-regress $(ACCEL) tables clean fuzz fuzz3 check coverage
 
 help:
 	@echo "Programs (run on CFG=$(CFG), every instruction checked against the reference model):"
