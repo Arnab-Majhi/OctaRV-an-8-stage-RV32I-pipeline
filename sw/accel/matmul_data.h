@@ -57,3 +57,8 @@ static void matmul_hardware(const signed char A[4][4], const signed char B[4][4]
     for (int i = 0; i < 16; i++) C[i] = (int)SA[SA_C + i];
 }
 
+static int checksum(const int C[16]) {
+    int sum = 0;
+    for (int i = 0; i < 16; i++) sum = (sum << 1) ^ C[i] ^ (sum >> 31);
+    return sum;
+}
