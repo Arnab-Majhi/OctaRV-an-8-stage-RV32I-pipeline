@@ -25,7 +25,12 @@ module tb_nexys;
 `else
     localparam MM = 1;
 `endif
-    top_nexys #(.DB_BITS(4), .MEM_MODE(MM)) top (
+`ifdef SA_ON
+    localparam SAE = 1;                      // xvlog -d SA_ON: accelerator build
+`else
+    localparam SAE = 0;
+`endif
+    top_nexys #(.DB_BITS(4), .MEM_MODE(MM), .SA_EN(SAE)) top (
         .clk100(clk100), .cpu_resetn(resetn), .btnc(btnc), .btnu(btnu), .sw(sw),
         .led(led), .led16_r(), .led16_g(), .led16_b(), .led17_r(), .led17_g(), .led17_b(),
         .seg(seg), .dp(), .an(an));
@@ -56,6 +61,7 @@ module tb_nexys;
                 $display("MISMATCH pc dut=%h iss=%h after %0d instr", top.u_soc.u_core.c_pc, PC, icount);
                 errors = errors + 1; ended = 1;
             end else begin
+                mmio_load = top.u_soc.u_core.c_wdata;
                 iss_step;
                 if (top.u_soc.u_core.c_we !== s_we ||
                     (s_we && (top.u_soc.u_core.c_rd !== s_rd || top.u_soc.u_core.c_wdata !== s_val))) begin
@@ -77,6 +83,13 @@ module tb_nexys;
                  (ended && errors == 0) ? "finished OK" : "FAILED", icount, cpu_edges, errors, $signed(X[10]));
         $display("FULL  : counters cycles=%0d instret=%0d dmiss=%0d mispred=%0d, display value=%0d",
                  top.u_soc.cnt[0], top.u_soc.cnt[1], top.u_soc.cnt[7], top.u_soc.cnt[3], top.val);
+
+        if (SAE != 0) begin                  // accelerator registers on the display
+            sw = 16'h800E; repeat (20) @(posedge clk100);
+            $write("FULL  : display E (USER) = %h", top.val);
+            sw = 16'h800F; repeat (20) @(posedge clk100);
+            $display(", display F (CYCLES) = %0d", top.val);
+        end
 
         // 2. step mode: 5 presses must give exactly 5 CPU clocks
         sw = 16'h0000;

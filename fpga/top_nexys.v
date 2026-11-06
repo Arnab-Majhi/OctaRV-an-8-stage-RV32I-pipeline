@@ -14,6 +14,8 @@
 //              4 I$ accesses   5 I$ misses      6 D$ accesses     7 D$ misses
 //              8 load-use stalls 9 I-miss stalls A D-miss stalls  B taken
 //              C D$ write-backs  D current PC
+//              E accelerator USER register (PASS = 0x600D, read it in hex)
+//              F accelerator cycles for the last matrix
 //   BTNU       clear the counters (applied at the next CPU clock)
 //   CPU_RESETN reset the CPU (the 32-cycle register-file clear after reset
 //              always runs at full speed, so the PC starts moving at once)
@@ -33,7 +35,8 @@ module top_nexys #(
     parameter DC_LINES = 16,
     parameter LATENCY  = 25,
     parameter DB_BITS  = 20,                 // button debounce: 2^20 clocks = ~10 ms
-    parameter MEM_MODE = 1                   // 1: caches + slow memory; 0: 1-cycle on-chip memory (lab demo)
+    parameter MEM_MODE = 1,                  // 1: caches + slow memory; 0: 1-cycle on-chip memory (lab demo)
+    parameter SA_EN    = 0                   // 1: systolic accelerator
 )(
     input             clk100,
     input             cpu_resetn,
@@ -103,12 +106,12 @@ module top_nexys #(
 // ---------------------------------------------------------------------
 // SoC
 // ---------------------------------------------------------------------
-    wire [31:0] cnt_out, dbg_pc;
+    wire [31:0] cnt_out, dbg_pc, sa_user, sa_cycles;
     wire        exc, taken, ptaken, ctrl, mispred, lu, istall, dstall;
     wire        dacc, dmiss, imiss;
 
     soc8 #(
-        .BP_EN(1), .MEM_MODE(MEM_MODE), .LATENCY(LATENCY),
+        .BP_EN(1), .MEM_MODE(MEM_MODE), .LATENCY(LATENCY), .SA_EN(SA_EN),
         .IC_LINES(IC_LINES), .DC_LINES(DC_LINES), .DC_WB(1),
         .IMEM_HEX(IMEM_HEX), .DMEM_HEX(DMEM_HEX)
    ) u_soc (
@@ -118,7 +121,8 @@ module top_nexys #(
     .dbg_pred_taken(ptaken), .dbg_ctrl(ctrl), .dbg_mispredict(mispred),
     .dbg_lu_stall(lu), .dbg_i_stall(istall), .dbg_d_stall(dstall),
    .dbg_d_access(dacc), .dbg_d_miss(dmiss), .dbg_i_miss(imiss),
-   .dbg_st(), .dbg_st_addr(), .dbg_st_data()
+        .dbg_st(), .dbg_st_addr(), .dbg_st_data(),
+        .dbg_sa_user(sa_user), .dbg_sa_cycles(sa_cycles)
     );
      // ---------------------------------------------------------------------
     // event LEDs (stretched ~20 ms in full-speed mode)
@@ -150,7 +154,10 @@ module top_nexys #(
     // 7-segment display: selected counter (or PC), decimal or hex
     // ---------------------------------------------------------------------
     reg [31:0] val;
-    always @(posedge clk100) val <= (sw_s[3:0] == 4'hD) ? dbg_pc : cnt_out;
+    always @(posedge clk100)
+        val <= (sw_s[3:0] == 4'hD) ? dbg_pc :
+               (sw_s[3:0] == 4'hE) ? sa_user :
+               (sw_s[3:0] == 4'hF) ? sa_cycles : cnt_out;
 
     // sequential binary -> BCD (double dabble), restarted continuously
     reg [31:0] bin;   reg [39:0] bcd, bcd_out;   reg [5:0] bit_i;
