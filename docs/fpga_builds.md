@@ -17,10 +17,13 @@ the same for every build.
 | sieve | | | | | | | | |
 | listchase | | | | | | | | |
 | fibrec | | | | | | | | |
-| matmul (with accelerator) | | | | | | | 16 expected | stretch goal |
+| matmul, with accelerator (`make bitstream-sa`) | 5 Nov | **+2.179 ns** | 0 of 8,973 | 2,526 (4.0 %) | 2,861 (2.3 %) | 9 (6.7 %) | 16 (6.7 %) | `build/fpga/riscv8_sa.bit`; `results/board_reports/sa_*.rpt` |
 
 Other numbers of the bsort build: 115 LUTs used as memory, 49 I/O pins, 2 global
 clock buffers (board clock and the BUFGCE).
 
 For comparison, the core alone (out of context, `docs/timing.md`) reaches 173 MHz;
 the board runs it at the 100 MHz oscillator frequency, so it has 2.213 ns to spare.
+
+Compared with the bsort build, the accelerator build adds 440 LUTs, 509 FFs, 0.5 BRAM and
+16 DSPs, and it still meets 100 MHz.
