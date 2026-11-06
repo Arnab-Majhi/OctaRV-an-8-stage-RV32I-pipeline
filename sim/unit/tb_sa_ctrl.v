@@ -76,3 +76,42 @@ module tb_sa_ctrl;
         end
     endtask
 
+    integer s, seed = 32'h15C7;
+    initial begin
+        repeat (4) @(negedge clk);
+        rst_n = 1;
+        repeat (2) @(negedge clk);
+        check_idle;
+
+        // every byte different, so a wrong element or a wrong delay shows
+        af = 128'h44_43_42_41_34_33_32_31_24_23_22_21_14_13_12_11;
+        bf = 128'hC4_C3_C2_C1_B4_B3_B2_B1_A4_A3_A2_A1_94_93_92_91;
+        one_run(0);
+        one_run(0);                     // START again from DONE
+        for (s = 1; s <= 29; s = s + 1) one_run(s);   // ignored in every busy cycle
+
+        af = {$random(seed), $random(seed), $random(seed), $random(seed)};
+        bf = {$random(seed), $random(seed), $random(seed), $random(seed)};
+        one_run(0);
+
+        // reset during COMPUTE, then during DRAIN: back to idle, and it still works
+        for (s = 5; s <= 20; s = s + 15) begin
+            @(negedge clk) start = 1;
+            @(negedge clk) start = 0;
+            repeat (s) @(negedge clk);
+            rst_n = 0;
+            repeat (2) @(negedge clk);
+            rst_n = 1;
+            check_idle;
+            one_run(0);
+        end
+
+        if (errors == 0) $display("PASS tb_sa_ctrl (%0d runs, %0d checks)", runs, checks);
+        else             $display("FAIL tb_sa_ctrl errors=%0d", errors);
+        $finish;
+    end
+
+    initial begin
+        #1000000 $display("FAIL tb_sa_ctrl timeout"); $finish;
+    end
+endmodule
