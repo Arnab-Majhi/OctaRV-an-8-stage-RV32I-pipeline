@@ -18,6 +18,7 @@ module tb_soc8;
     parameter BTB_BITS = 6;
     parameter AW       = 14;
     parameter MAXCYC   = 60000000;
+    parameter SA_EN    = 0;
 
     localparam W = 1 << (AW - 2);
 
@@ -30,7 +31,7 @@ module tb_soc8;
 
     soc8 #(
         .BP_EN(BP_EN), .BTB_BITS(BTB_BITS), .MEM_MODE(MEM_MODE), .LATENCY(LATENCY),
-        .IC_LINES(IC_LINES), .DC_LINES(DC_LINES), .DC_WB(DC_WB), .AW(AW),
+        .IC_LINES(IC_LINES), .DC_LINES(DC_LINES), .DC_WB(DC_WB), .AW(AW), .SA_EN(SA_EN),
         .IMEM_HEX("imem.hex"), .DMEM_HEX("dmem.hex")
     ) DUT (
         .clk(clk), .rst_n(rst_n), .cnt_clear(1'b0), .cnt_sel(4'd0), .cnt_out(cnt_out),
@@ -193,7 +194,10 @@ module tb_soc8;
     always @(posedge clk)
         if (end_wait != 0) begin
             end_wait = end_wait - 1;
-            if (end_wait == 0) finish_run(1, "end");
+            if (end_wait == 0) begin
+                if (DUT.dbg_sa_user === 32'h00000BAD) finish_run(0, "sa_bad");   // program's own check
+                finish_run(1, "end");
+            end
         end
 
     always @(posedge clk) begin
@@ -207,6 +211,7 @@ module tb_soc8;
                              DUT.u_core.c_pc, DUT.u_core.c_instr, PC, IM[PC[AW-1:2]], icount);
                     done = 1; finish_run(0, "pc");
                 end else begin
+                    mmio_load = DUT.u_core.c_wdata;
                     iss_step;
                     if (DUT.u_core.c_we !== s_we ||
                         (s_we && (DUT.u_core.c_rd !== s_rd || DUT.u_core.c_wdata !== s_val))) begin

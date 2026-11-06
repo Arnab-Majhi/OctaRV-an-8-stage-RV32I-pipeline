@@ -8,6 +8,7 @@
 #   r4 : 8-stage + BP + L1 caches, fast main memory (latency 1)
 #   r5 : 8-stage + BP, no cache, slow main memory (latency 25)
 #   r6 : 8-stage + BP + L1 caches, slow main memory (latency 25)
+#   s3, s4, s5, s6 : r3, r4, r5, r6 with the systolic accelerator (SA_EN=1)
 # Extra configs can be given as name=GENERICS, e.g. "r6_l50=BP_EN=1,MEM_MODE=1,LATENCY=50"
 set -e
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -19,6 +20,10 @@ declare -A GEN=(
   [r4]="BP_EN=1,MEM_MODE=1,LATENCY=1"
   [r5]="BP_EN=1,MEM_MODE=2,LATENCY=25"
   [r6]="BP_EN=1,MEM_MODE=1,LATENCY=25"
+  [s3]="BP_EN=1,MEM_MODE=0,SA_EN=1"
+  [s4]="BP_EN=1,MEM_MODE=1,LATENCY=1,SA_EN=1"
+  [s5]="BP_EN=1,MEM_MODE=2,LATENCY=25,SA_EN=1"
+  [s6]="BP_EN=1,MEM_MODE=1,LATENCY=25,SA_EN=1"
 )
 CFGS="r2 r3 r4 r5 r6"
 PD="$ROOT/build/progs"                    # -d: folder with <prog>/imem.hex, dmem.hex
