@@ -67,3 +67,7 @@ module tb_sa_pe;
         $finish;
     end
 
+    initial begin
+        #1000000 $display("FAIL tb_sa_pe timeout"); $finish;
+    end
+endmodule
