@@ -106,12 +106,12 @@ module top_nexys #(
 // ---------------------------------------------------------------------
 // SoC
 // ---------------------------------------------------------------------
-    wire [31:0] cnt_out, dbg_pc;
+    wire [31:0] cnt_out, dbg_pc, sa_user, sa_cycles;
     wire        exc, taken, ptaken, ctrl, mispred, lu, istall, dstall;
     wire        dacc, dmiss, imiss;
 
     soc8 #(
-        .BP_EN(1), .MEM_MODE(MEM_MODE), .LATENCY(LATENCY),
+        .BP_EN(1), .MEM_MODE(MEM_MODE), .LATENCY(LATENCY), .SA_EN(SA_EN),
         .IC_LINES(IC_LINES), .DC_LINES(DC_LINES), .DC_WB(1),
         .IMEM_HEX(IMEM_HEX), .DMEM_HEX(DMEM_HEX)
    ) u_soc (
@@ -121,7 +121,8 @@ module top_nexys #(
     .dbg_pred_taken(ptaken), .dbg_ctrl(ctrl), .dbg_mispredict(mispred),
     .dbg_lu_stall(lu), .dbg_i_stall(istall), .dbg_d_stall(dstall),
    .dbg_d_access(dacc), .dbg_d_miss(dmiss), .dbg_i_miss(imiss),
-   .dbg_st(), .dbg_st_addr(), .dbg_st_data()
+        .dbg_st(), .dbg_st_addr(), .dbg_st_data(),
+        .dbg_sa_user(sa_user), .dbg_sa_cycles(sa_cycles)
     );
      // ---------------------------------------------------------------------
     // event LEDs (stretched ~20 ms in full-speed mode)
