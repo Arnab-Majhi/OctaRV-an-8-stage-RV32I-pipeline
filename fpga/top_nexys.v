@@ -154,7 +154,10 @@ module top_nexys #(
     // 7-segment display: selected counter (or PC), decimal or hex
     // ---------------------------------------------------------------------
     reg [31:0] val;
-    always @(posedge clk100) val <= (sw_s[3:0] == 4'hD) ? dbg_pc : cnt_out;
+    always @(posedge clk100)
+        val <= (sw_s[3:0] == 4'hD) ? dbg_pc :
+               (sw_s[3:0] == 4'hE) ? sa_user :
+               (sw_s[3:0] == 4'hF) ? sa_cycles : cnt_out;
 
     // sequential binary -> BCD (double dabble), restarted continuously
     reg [31:0] bin;   reg [39:0] bcd, bcd_out;   reg [5:0] bit_i;
