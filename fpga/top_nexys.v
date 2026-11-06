@@ -35,7 +35,8 @@ module top_nexys #(
     parameter DC_LINES = 16,
     parameter LATENCY  = 25,
     parameter DB_BITS  = 20,                 // button debounce: 2^20 clocks = ~10 ms
-    parameter MEM_MODE = 1                   // 1: caches + slow memory; 0: 1-cycle on-chip memory (lab demo)
+    parameter MEM_MODE = 1,                  // 1: caches + slow memory; 0: 1-cycle on-chip memory (lab demo)
+    parameter SA_EN    = 0                   // 1: systolic accelerator
 )(
     input             clk100,
     input             cpu_resetn,
