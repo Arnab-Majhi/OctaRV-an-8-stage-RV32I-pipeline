@@ -19,3 +19,11 @@ module sa_pe (
 );
     reg signed [15:0] m;
 
+    always @(posedge clk) begin
+        a_out <= a_in;
+        b_out <= b_in;
+        m     <= a_in * b_in;
+        if (clr) acc <= 32'sd0;
+        else     acc <= acc + m;
+    end
+endmodule
