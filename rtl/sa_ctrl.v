@@ -31,3 +31,31 @@ module sa_ctrl (
     reg [2:0] st;
     reg [3:0] t;
 
+    always @(posedge clk) begin
+        if (!rst_n) begin
+            st     <= S_IDLE;
+            t      <= 4'd0;
+            cycles <= 32'd0;
+        end else begin
+            case (st)
+                S_LOAD: st <= S_COMPUTE;
+                S_COMPUTE: begin
+                    t <= (t == T_LAST) ? 4'd0 : t + 4'd1;
+                    if (t == T_LAST) st <= S_DRAIN;
+                end
+                S_DRAIN: begin
+                    t <= t + 4'd1;
+                    if (t == 4'd15) st <= S_DONE;
+                end
+                default: ;                  // S_IDLE, S_DONE: wait for START
+            endcase
+            if (!busy && start) begin
+                st     <= S_LOAD;
+                t      <= 4'd0;
+                cycles <= 32'd0;
+            end else if (busy) begin
+                cycles <= cycles + 32'd1;
+            end
+        end
+    end
+
