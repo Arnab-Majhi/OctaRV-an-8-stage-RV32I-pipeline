@@ -40,3 +40,8 @@ module sa_mmio (
         .busy(busy), .done(done), .cycles(cycles),
         .c_we(c_we), .c_idx(c_idx), .c_data(c_data));
 
+    integer n;
+    initial for (n = 0; n < 16; n = n + 1) c_buf[n] = 32'h0;
+
+    always @(posedge clk) if (c_we) c_buf[c_idx] <= c_data;
+
