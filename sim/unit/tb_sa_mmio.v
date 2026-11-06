@@ -69,3 +69,19 @@ module tb_sa_mmio;
         checks = checks + 1; if (rdata !== 32'hDEADBEEF) begin errors = errors + 1; $display("ERROR rdata not held"); end
         valid = 0; adv = 1;
 
+        // a small A x B: A = 1,2,3,4 in every element of a row, B = 16,32,...
+        // START only on bit 0 of byte 0
+        wr(8'h00, 32'h0, 4'hF);
+        wr(8'h00, 32'h1, 4'b0010);
+        expect_rd(8'h04, 32'h0);
+        wr(8'h00, 32'h1, 4'hF);
+        expect_rd(8'h04, 32'h2);             // BUSY
+        wr(8'h10, 32'h7F7F7F7F, 4'hF);       // ignored while busy
+        wr(8'h20, 32'h7F7F7F7F, 4'hF);
+        expect_rd(8'h10, 32'h01010101);
+        expect_rd(8'h20, 32'h10101010);
+        repeat (40) @(negedge clk);
+        expect_rd(8'h04, 32'h1);             // DONE
+        expect_rd(8'h08, 32'd29);
+        checks = checks + 1; if (cycles !== 32'd29) begin errors = errors + 1; $display("ERROR cycles output"); end
+
