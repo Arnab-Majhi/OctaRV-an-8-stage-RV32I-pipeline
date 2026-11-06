@@ -194,7 +194,10 @@ module tb_soc8;
     always @(posedge clk)
         if (end_wait != 0) begin
             end_wait = end_wait - 1;
-            if (end_wait == 0) finish_run(1, "end");
+            if (end_wait == 0) begin
+                if (DUT.dbg_sa_user === 32'h00000BAD) finish_run(0, "sa_bad");   // program's own check
+                finish_run(1, "end");
+            end
         end
 
     always @(posedge clk) begin
@@ -208,6 +211,7 @@ module tb_soc8;
                              DUT.u_core.c_pc, DUT.u_core.c_instr, PC, IM[PC[AW-1:2]], icount);
                     done = 1; finish_run(0, "pc");
                 end else begin
+                    mmio_load = DUT.u_core.c_wdata;
                     iss_step;
                     if (DUT.u_core.c_we !== s_we ||
                         (s_we && (DUT.u_core.c_rd !== s_rd || DUT.u_core.c_wdata !== s_val))) begin
