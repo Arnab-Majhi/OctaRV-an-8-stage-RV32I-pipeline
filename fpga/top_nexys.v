@@ -14,6 +14,8 @@
 //              4 I$ accesses   5 I$ misses      6 D$ accesses     7 D$ misses
 //              8 load-use stalls 9 I-miss stalls A D-miss stalls  B taken
 //              C D$ write-backs  D current PC
+//              E accelerator USER register (PASS = 0x600D, read it in hex)
+//              F accelerator cycles for the last matrix
 //   BTNU       clear the counters (applied at the next CPU clock)
 //   CPU_RESETN reset the CPU (the 32-cycle register-file clear after reset
 //              always runs at full speed, so the PC starts moving at once)
