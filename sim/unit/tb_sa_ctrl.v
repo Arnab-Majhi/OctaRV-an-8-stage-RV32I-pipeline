@@ -36,3 +36,43 @@ module tb_sa_ctrl;
             check1(a_west === 32'd0 && b_north === 32'd0, 1'b1, -1);
         end
     endtask
+
+    // Cycle n = 1 is LOAD, 2..13 COMPUTE, 14..29 DRAIN, 30.. DONE. The feeders are
+    // registered, so count t of COMPUTE shows at the outputs in cycle t + 3.
+    task check_cycle(input integer n);
+        integer i, t, k;
+        reg [31:0] wa, wb;
+        begin
+            check1(clr,  n == 1, n);
+            check1(busy, n >= 1 && n <= 29, n);
+            check1(done, n >= 30, n);
+            check1(c_we, n >= 14 && n <= 29, n);
+            if (n >= 14 && n <= 29) check1(c_idx === (n - 14), 1'b1, n);
+            check1(cycles === ((n <= 30) ? n - 1 : 29), 1'b1, n);
+            t = n - 3;
+            for (i = 0; i < 4; i = i + 1) begin
+                k = t - i;
+                wa[8*i +: 8] = (k >= 0 && k < 4) ? af[8*(4*i + k) +: 8] : 8'h00;
+                wb[8*i +: 8] = (k >= 0 && k < 4) ? bf[8*(4*k + i) +: 8] : 8'h00;
+            end
+            check1(a_west === wa, 1'b1, n);
+            check1(b_north === wb, 1'b1, n);
+        end
+    endtask
+
+    // one whole run; a second START is given in cycle extra (0 = none)
+    task one_run(input integer extra);
+        integer n;
+        begin
+            @(negedge clk) start = 1;
+            @(negedge clk) start = 0;
+            for (n = 1; n <= 34; n = n + 1) begin
+                check_cycle(n);
+                start = (n == extra);
+                @(negedge clk);
+            end
+            start = 0;
+            runs = runs + 1;
+        end
+    endtask
+
