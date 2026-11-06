@@ -7,6 +7,9 @@
 //   MEM_MODE = 2 : uncached, every access goes to slow_mem  -> row 5
 //
 // Instruction and data memories are separate (Harvard), as in the 3-stage.
+//
+//   SA_EN = 1 adds the 4x4 systolic accelerator at 0x0002_0000-0x0002_00FF
+//   (sa_mmio, docs/mmio_map.md): those accesses bypass the data memory/cache.
 ////////////////////////////////////////////////////////////////////////////
 module soc8 #(
     parameter BP_EN    = 1,
@@ -17,6 +20,7 @@ module soc8 #(
     parameter DC_LINES = 64,
     parameter DC_WB    = 1,                  // D-cache policy: 1 write-back, 0 write-through
     parameter AW       = 14,                 // 16 KB instruction + 16 KB data
+    parameter SA_EN    = 0,                  // 1 = systolic accelerator
     parameter IMEM_HEX = "imem.hex",
     parameter DMEM_HEX = "dmem.hex"
 )(
@@ -42,7 +46,10 @@ module soc8 #(
     // data-side store bus (kept visible so synthesis cannot trim the core)
     output            dbg_st,
     output     [31:0] dbg_st_addr,
-    output     [31:0] dbg_st_data
+    output     [31:0] dbg_st_data,
+    // accelerator registers for the board display (0 when SA_EN = 0)
+    output     [31:0] dbg_sa_user,
+    output     [31:0] dbg_sa_cycles
 );
     // ---------------------------------------------------------------------
     // core
@@ -91,7 +98,34 @@ module soc8 #(
 
     wire ic_acc, ic_miss, dc_acc, dc_miss, dc_wb;
 
- // ---------------------------------------------------------------------
+    // ---------------------------------------------------------------------
+    // accelerator: address decode one stage early (the result moves into MEM1
+    // with the address), so it adds no logic in front of the data port
+    // ---------------------------------------------------------------------
+    wire        dp_valid;                   // MEM1 valid as the data port sees it
+    wire [31:0] dp_rdata;                   // word from the data port
+
+    generate if (SA_EN != 0) begin : g_sa
+        reg         m1_mmio, m2_mmio;
+        wire [31:0] sa_rdata;
+        always @(posedge clk) begin
+            if (!d_stall) m1_mmio <= (ex2_addr[31:8] == 24'h000200);
+            if (m1_adv)   m2_mmio <= m1_mmio;
+        end
+        sa_mmio u_mmio (
+            .clk(clk), .rst_n(rst_n), .valid(m1_valid && m1_mmio), .store(m1_store),
+            .addr(m1_addr[7:0]), .wdata(m1_wdata), .wstrb(m1_wstrb), .adv(m1_adv),
+            .rdata(sa_rdata), .cycles(dbg_sa_cycles), .user(dbg_sa_user));
+        assign dp_valid = m1_valid && !m1_mmio;
+        assign m2_rdata = m2_mmio ? sa_rdata : dp_rdata;
+    end else begin : g_no_sa
+        assign dp_valid      = m1_valid;
+        assign m2_rdata      = dp_rdata;
+        assign dbg_sa_cycles = 32'h0;
+        assign dbg_sa_user   = 32'h0;
+    end endgenerate
+
+    // ---------------------------------------------------------------------
     // memory system
     // ---------------------------------------------------------------------
     generate if (MEM_MODE == 0) begin : g_tcm
@@ -99,14 +133,14 @@ module soc8 #(
             .clk(clk), .rst_n(rst_n), .pc(if1_pc), .adv(if1_adv),
             .stall(i_stall), .instr(if2_instr));
         dport_tcm #(.AW(AW), .HEX(DMEM_HEX)) u_dp (
-            .clk(clk), .rst_n(rst_n), .valid(m1_valid), .load(m1_load),
+            .clk(clk), .rst_n(rst_n), .valid(dp_valid), .load(m1_load),
             .store(m1_store), .addr(m1_addr), .wdata(m1_wdata), .wstrb(m1_wstrb),
-            .adv(m1_adv), .stall(d_stall), .rdata(m2_rdata));
+            .adv(m1_adv), .stall(d_stall), .rdata(dp_rdata));
         assign ic_acc = if1_adv;  assign ic_miss = 1'b0;
-        assign dc_acc = m1_valid && (m1_load || m1_store) && m1_adv;
+        assign dc_acc = dp_valid && (m1_load || m1_store) && m1_adv;
         assign dc_miss = 1'b0;  assign dc_wb = 1'b0;
-      
-      end else if (MEM_MODE == 1) begin : g_cache
+
+    end else if (MEM_MODE == 1) begin : g_cache
         wire        im_req, im_rvalid;
         wire [31:0] im_addr, im_rdata;
         icache #(.AW(AW), .LINES(IC_LINES)) u_ic (
@@ -125,9 +159,9 @@ module soc8 #(
         wire [127:0] dm_wline;
         if (DC_WB != 0) begin : g_wb
             dcache_wb #(.AW(AW), .LINES(DC_LINES)) u_dc (
-                .clk(clk), .rst_n(rst_n), .valid(m1_valid), .load(m1_load),
+                .clk(clk), .rst_n(rst_n), .valid(dp_valid), .load(m1_load),
                 .store(m1_store), .addr(m1_addr), .wdata(m1_wdata), .wstrb(m1_wstrb),
-                .adv(m1_adv), .next_addr(ex2_addr), .stall(d_stall), .rdata(m2_rdata),
+                .adv(m1_adv), .next_addr(ex2_addr), .stall(d_stall), .rdata(dp_rdata),
                 .mreq(dm_req), .mwe(dm_we), .mline(dm_line), .maddr(dm_addr),
                 .mwline(dm_wline), .mrvalid(dm_rvalid), .mrdata(dm_rdata), .mwack(dm_wack),
                 .ev_access(dc_acc), .ev_miss(dc_miss), .ev_wb(dc_wb));
@@ -135,9 +169,9 @@ module soc8 #(
             assign dm_wstrb = 4'h0;
         end else begin : g_wt
             dcache #(.AW(AW), .LINES(DC_LINES)) u_dc (
-                .clk(clk), .rst_n(rst_n), .valid(m1_valid), .load(m1_load),
+                .clk(clk), .rst_n(rst_n), .valid(dp_valid), .load(m1_load),
                 .store(m1_store), .addr(m1_addr), .wdata(m1_wdata), .wstrb(m1_wstrb),
-                .adv(m1_adv), .stall(d_stall), .rdata(m2_rdata),
+                .adv(m1_adv), .stall(d_stall), .rdata(dp_rdata),
                 .mreq(dm_req), .mwe(dm_we), .mline(dm_line), .maddr(dm_addr),
                 .mwdata(dm_wdata), .mwstrb(dm_wstrb), .mrvalid(dm_rvalid),
                 .mrdata(dm_rdata), .mwack(dm_wack),
@@ -166,9 +200,9 @@ module soc8 #(
         wire [31:0] dm_addr, dm_wdata, dm_rdata;
         wire [ 3:0] dm_wstrb;
         dport_unc #(.AW(AW)) u_dp (
-            .clk(clk), .rst_n(rst_n), .valid(m1_valid), .load(m1_load),
+            .clk(clk), .rst_n(rst_n), .valid(dp_valid), .load(m1_load),
             .store(m1_store), .addr(m1_addr), .wdata(m1_wdata), .wstrb(m1_wstrb),
-            .adv(m1_adv), .stall(d_stall), .rdata(m2_rdata),
+            .adv(m1_adv), .stall(d_stall), .rdata(dp_rdata),
             .mreq(dm_req), .mwe(dm_we), .maddr(dm_addr), .mwdata(dm_wdata),
             .mwstrb(dm_wstrb), .mrvalid(dm_rvalid), .mrdata(dm_rdata), .mwack(dm_wack));
         slow_mem #(.AW(AW), .LATENCY(LATENCY), .WRITABLE(1), .HEX(DMEM_HEX)) u_dmem (
@@ -176,7 +210,7 @@ module soc8 #(
             .addr(dm_addr), .wdata(dm_wdata), .wstrb(dm_wstrb), .wline(128'h0), .busy(),
             .rvalid(dm_rvalid), .rdata(dm_rdata), .wack(dm_wack));
         assign ic_acc = if1_adv;  assign ic_miss = 1'b0;
-        assign dc_acc = m1_valid && (m1_load || m1_store) && m1_adv;
+        assign dc_acc = dp_valid && (m1_load || m1_store) && m1_adv;
         assign dc_miss = 1'b0;  assign dc_wb = 1'b0;
     end endgenerate
 
@@ -215,7 +249,7 @@ module soc8 #(
 
     assign cnt_out = (cnt_sel < NC) ? cnt[cnt_sel] : 32'h0;
 
-// ---------------------------------------------------------------------
+    // ---------------------------------------------------------------------
     // debug / demo status
     // ---------------------------------------------------------------------
     assign dbg_pc         = if1_pc;
