@@ -37,3 +37,23 @@ module tb_sa_array4x4;
             clr = 0;
         end
     endtask
+
+    // a is sent into row pi at time pi and b into column pj at time pj, so they
+    // reach PE(pi, pj) together and no other PE ever sees both
+    task one_pair(input integer pi, input integer pj, input integer x, input integer y);
+        integer t, i, j;
+        begin
+            clear_once;
+            for (t = 0; t < 4; t = t + 1) begin
+                a_west  = (t == pi) ? (x[7:0] << (8*pi)) : 32'd0;
+                b_north = (t == pj) ? (y[7:0] << (8*pj)) : 32'd0;
+                @(negedge clk);
+            end
+            a_west = 0; b_north = 0;
+            repeat (10) @(negedge clk);
+            for (i = 0; i < 4; i = i + 1)
+                for (j = 0; j < 4; j = j + 1)
+                    check_c(i, j, (i == pi && j == pj) ? x * y : 0);
+        end
+    endtask
+
