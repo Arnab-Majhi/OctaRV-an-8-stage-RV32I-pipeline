@@ -133,14 +133,14 @@ module soc8 #(
             .clk(clk), .rst_n(rst_n), .pc(if1_pc), .adv(if1_adv),
             .stall(i_stall), .instr(if2_instr));
         dport_tcm #(.AW(AW), .HEX(DMEM_HEX)) u_dp (
-            .clk(clk), .rst_n(rst_n), .valid(m1_valid), .load(m1_load),
+            .clk(clk), .rst_n(rst_n), .valid(dp_valid), .load(m1_load),
             .store(m1_store), .addr(m1_addr), .wdata(m1_wdata), .wstrb(m1_wstrb),
-            .adv(m1_adv), .stall(d_stall), .rdata(m2_rdata));
+            .adv(m1_adv), .stall(d_stall), .rdata(dp_rdata));
         assign ic_acc = if1_adv;  assign ic_miss = 1'b0;
-        assign dc_acc = m1_valid && (m1_load || m1_store) && m1_adv;
+        assign dc_acc = dp_valid && (m1_load || m1_store) && m1_adv;
         assign dc_miss = 1'b0;  assign dc_wb = 1'b0;
-      
-      end else if (MEM_MODE == 1) begin : g_cache
+
+    end else if (MEM_MODE == 1) begin : g_cache
         wire        im_req, im_rvalid;
         wire [31:0] im_addr, im_rdata;
         icache #(.AW(AW), .LINES(IC_LINES)) u_ic (
