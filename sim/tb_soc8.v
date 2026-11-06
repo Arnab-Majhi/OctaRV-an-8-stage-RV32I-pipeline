@@ -9,16 +9,16 @@
 // Prints one "RESULT ..." line with PASS/FAIL and the performance counters.
 ////////////////////////////////////////////////////////////////////////////
 module tb_soc8;
-    parameter BP_EN    = 1;
-    parameter MEM_MODE = 0;
-    parameter LATENCY  = 25;
-    parameter IC_LINES = 64;
-    parameter DC_LINES = 64;
-    parameter DC_WB    = 1;
-    parameter BTB_BITS = 6;
-    parameter AW       = 14;
-    parameter MAXCYC   = 60000000;
-    parameter SA_EN    = 0;
+    parameter BP_EN    = 1;         // branch prediction: 1 = BTB on, 0 = always predict not-taken
+    parameter MEM_MODE = 0;         // 0 = on-chip 1-cycle memory, 1 = L1 caches + slow memory, 2 = no cache + slow memory
+    parameter LATENCY  = 25;        // cycles per slow main-memory access (MEM_MODE 1 and 2)
+    parameter IC_LINES = 64;        // instruction cache size in lines
+    parameter DC_LINES = 64;        // data cache size in lines
+    parameter DC_WB    = 1;         // data cache policy: 1 = write-back, 0 = write-through
+    parameter BTB_BITS = 6;         // BTB index bits: 2^6 = 64 entries
+    parameter AW       = 14;        // address width: 2^14 = 16 KB per memory
+    parameter MAXCYC   = 60000000;  // timeout: FAIL if the program has not ended by this cycle
+    parameter SA_EN    = 0;         // 1 = include the systolic array accelerator
 
     localparam W = 1 << (AW - 2);
 
