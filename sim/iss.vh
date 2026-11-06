@@ -1,5 +1,10 @@
 // RV32I reference model (ISS) shared by tb_soc8 and tb3.
 // Expects IM, DM, X, PC, icount, AW and the s_* result variables in scope.
+// The accelerator (0x0002_00xx) is not modelled: a load from it takes the value
+// the hardware returned (the testbench sets mmio_load first), a store to it does
+// not touch DM. Programs check the accelerator's results themselves.
+    reg [31:0] mmio_load;
+
     function [31:0] sext; input [31:0] v; input integer bits;
         begin sext = (v << (32 - bits)); sext = $signed(sext) >>> (32 - bits); end
     endfunction
