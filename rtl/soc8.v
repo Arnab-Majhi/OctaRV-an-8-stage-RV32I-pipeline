@@ -159,9 +159,9 @@ module soc8 #(
         wire [127:0] dm_wline;
         if (DC_WB != 0) begin : g_wb
             dcache_wb #(.AW(AW), .LINES(DC_LINES)) u_dc (
-                .clk(clk), .rst_n(rst_n), .valid(m1_valid), .load(m1_load),
+                .clk(clk), .rst_n(rst_n), .valid(dp_valid), .load(m1_load),
                 .store(m1_store), .addr(m1_addr), .wdata(m1_wdata), .wstrb(m1_wstrb),
-                .adv(m1_adv), .next_addr(ex2_addr), .stall(d_stall), .rdata(m2_rdata),
+                .adv(m1_adv), .next_addr(ex2_addr), .stall(d_stall), .rdata(dp_rdata),
                 .mreq(dm_req), .mwe(dm_we), .mline(dm_line), .maddr(dm_addr),
                 .mwline(dm_wline), .mrvalid(dm_rvalid), .mrdata(dm_rdata), .mwack(dm_wack),
                 .ev_access(dc_acc), .ev_miss(dc_miss), .ev_wb(dc_wb));
