@@ -48,3 +48,18 @@ int main(void) {
         }
     wrong += check_one();
 
+    // random matrices
+    for (int n = 0; n < N_RANDOM; n++) {
+        for (int i = 0; i < 4; i++) {
+            unsigned ra = xorshift(), rb = xorshift();
+            for (int j = 0; j < 4; j++) {
+                A[i][j] = (signed char)(ra >> (8 * j));
+                B[i][j] = (signed char)(rb >> (8 * j));
+            }
+        }
+        wrong += check_one();
+    }
+
+    SA[SA_USER] = wrong ? 0xBAD : 0x600D;
+    return wrong;
+}
