@@ -65,3 +65,16 @@ module sa_mmio (
         end
     end
 
+    reg [31:0] rd;
+    always @* begin
+        rd = 32'h0;
+        if (off[5:4] == 2'b01)      rd = c_buf[off[3:0]];
+        else if (off[5:2] == 4'd1)  rd = a[off[1:0]];
+        else if (off[5:2] == 4'd2)  rd = b[off[1:0]];
+        else if (off == 6'd1)       rd = {30'h0, busy, done};
+        else if (off == 6'd2)       rd = cycles;
+        else if (off == 6'd3)       rd = user;
+    end
+
+    always @(posedge clk) if (adv) rdata <= rd;
+endmodule
