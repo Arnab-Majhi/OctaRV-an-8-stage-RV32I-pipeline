@@ -96,6 +96,19 @@ xor:       xor_test
 all-progs:
 	@bash sim/run_sim.sh -c "$(CFG)" -p "$(PROGRAMS)" -o "$(CURDIR)/build/make_sim.csv"
 
+# --- systolic accelerator (programs in build/progs_sa, configurations s3..s6) --
+SA_CFGS ?= s3 s4 s5 s6
+$(ACCEL):
+	@bash sim/run_sim.sh -d "$(CURDIR)/build/progs_sa" -c "s3" -p "$@" -w simsa -o "$(CURDIR)/build/make_accel.csv"
+
+accel:
+	@rm -f build/make_accel.csv build/make_accel_cover.txt
+	@bash sim/run_sim.sh -d "$(CURDIR)/build/progs_sa" -c "$(SA_CFGS)" -w simsa -o "$(CURDIR)/build/make_accel.csv"
+
+accel-regress:
+	@rm -f build/make_accel_regress.csv build/make_accel_regress_cover.txt
+	@bash sim/run_sim.sh -c "s3 s6" -w simsa -o "$(CURDIR)/build/make_accel_regress.csv"
+
 # --- pipeline trace -----------------------------------------------------
 trace:
 	@bash sim/run_sim.sh -c "trace=$(GEN_$(CFG)),TRACE=1" -p "$(PROG)" -w simtrace -o "$(CURDIR)/build/make_trace.csv" > /dev/null
