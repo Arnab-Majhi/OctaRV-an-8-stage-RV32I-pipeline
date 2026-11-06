@@ -22,3 +22,25 @@ static const signed char EX_B[4][4] = {
     {  1,    2,    3,    4},
 };
 
+// RV32I has no multiply instruction: shift and add over the 8 bits of b
+static int mul8(int a, int b) {
+    int r = 0, x = a;
+    unsigned u = (unsigned)b & 0xFF;
+    while (u) {
+        if (u & 1) r += x;
+        x <<= 1;
+        u >>= 1;
+    }
+    if (b < 0) r -= a << 8;
+    return r;
+}
+
+static void matmul_software(const signed char A[4][4], const signed char B[4][4], int C[16]) {
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++) {
+            int s = 0;
+            for (int k = 0; k < 4; k++) s += mul8(A[i][k], B[k][j]);
+            C[4 * i + j] = s;
+        }
+}
+
