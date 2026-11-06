@@ -64,3 +64,13 @@ for f in "$SW"/board/*.hex; do
     $OBJDUMP -D -b binary -m riscv:rv32 -M no-aliases "$d/imem.bin" > "$d/prog.dis" 2>/dev/null || true
     printf "  %-12s %5d instr (given)\n" "$n" "$(grep -cv '^0\{8\}' "$f")"
 done
+
+# sw/accel/*.c : programs that use the systolic accelerator, kept apart from
+# build/progs because they only run on configurations with SA_EN=1 (make accel)
+echo "accelerator programs:"
+OUT="$ROOT/build/progs_sa"
+for f in "$SW"/accel/*.c; do
+    n=$(basename "$f" .c); mkdir -p "$OUT/$n"
+    $CC $CFLAGS "${LDFLAGS[@]}" "$SW/start.S" "$f" -o "$OUT/$n/prog.elf"
+    finish "$n" "$OUT/$n/prog.elf" "-j .text" "-j .data"
+done
