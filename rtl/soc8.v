@@ -169,9 +169,9 @@ module soc8 #(
             assign dm_wstrb = 4'h0;
         end else begin : g_wt
             dcache #(.AW(AW), .LINES(DC_LINES)) u_dc (
-                .clk(clk), .rst_n(rst_n), .valid(m1_valid), .load(m1_load),
+                .clk(clk), .rst_n(rst_n), .valid(dp_valid), .load(m1_load),
                 .store(m1_store), .addr(m1_addr), .wdata(m1_wdata), .wstrb(m1_wstrb),
-                .adv(m1_adv), .stall(d_stall), .rdata(m2_rdata),
+                .adv(m1_adv), .stall(d_stall), .rdata(dp_rdata),
                 .mreq(dm_req), .mwe(dm_we), .mline(dm_line), .maddr(dm_addr),
                 .mwdata(dm_wdata), .mwstrb(dm_wstrb), .mrvalid(dm_rvalid),
                 .mrdata(dm_rdata), .mwack(dm_wack),
