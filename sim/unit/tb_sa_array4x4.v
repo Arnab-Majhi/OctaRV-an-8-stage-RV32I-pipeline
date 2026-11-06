@@ -57,3 +57,54 @@ module tb_sa_array4x4;
         end
     endtask
 
+    // whole matrix: at count t, row i gets A[i][t-i] and column j gets B[t-j][j]
+    task one_matrix;
+        integer t, i, j, k, want, last;
+        reg signed [7:0] ea, eb;
+        begin
+            clear_once;
+            for (t = 0; t <= 6; t = t + 1) begin
+                for (i = 0; i < 4; i = i + 1) begin
+                    k = t - i;
+                    a_west[8*i +: 8]  = (k >= 0 && k < 4) ? af[8*(4*i + k) +: 8] : 8'h00;
+                    b_north[8*i +: 8] = (k >= 0 && k < 4) ? bf[8*(4*k + i) +: 8] : 8'h00;
+                end
+                @(negedge clk);
+            end
+            // the last pair entered on the edge just passed: 3 edges to reach
+            // PE(3,3) in all, then 1 for the product and 1 for the sum
+            a_west = 0; b_north = 0;
+            repeat (3) @(negedge clk);
+            last = 0;
+            for (k = 0; k < 4; k = k + 1) begin
+                ea = af[8*(4*3 + k) +: 8];
+                eb = bf[8*(4*k + 3) +: 8];
+                last = last + ea * eb;
+            end
+            ea = af[8*(4*3 + 3) +: 8];
+            eb = bf[8*(4*3 + 3) +: 8];
+            if (ea * eb != 0) begin              // one edge early: PE(3,3) must not be finished
+                checks = checks + 1;
+                if ($signed(c_flat[32*15 +: 32]) === last) begin
+                    errors = errors + 1;
+                    $display("ERROR matrix %0d: C[3][3] finished one cycle early", matrices);
+                end
+            end
+            @(negedge clk);
+            for (t = 0; t < 2; t = t + 1) begin  // complete now, and still the same later
+                for (i = 0; i < 4; i = i + 1)
+                    for (j = 0; j < 4; j = j + 1) begin
+                        want = 0;
+                        for (k = 0; k < 4; k = k + 1) begin
+                            ea = af[8*(4*i + k) +: 8];
+                            eb = bf[8*(4*k + j) +: 8];
+                            want = want + ea * eb;
+                        end
+                        check_c(i, j, want);
+                    end
+                repeat (20) @(negedge clk);
+            end
+            matrices = matrices + 1;
+        end
+    endtask
+
