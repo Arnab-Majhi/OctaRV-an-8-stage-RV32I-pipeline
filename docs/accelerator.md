@@ -21,3 +21,16 @@ The reference model does not model the accelerator: a load from it takes the val
 hardware returned. Accelerator results are checked by `matmul` (against software) and by the
 unit tests, not by the lockstep check.
 
+## 5. How to run
+
+```
+make units                      # includes the six tb_sa_* tests
+make accel                      # matmul, matmul_hw, matmul_sw on s3..s6
+make matmul                     # one program, on s3
+make accel-regress              # all normal programs with the accelerator present
+make boardsim PROG=matmul SA=1  # board top level with the accelerator
+make bitstream-sa               # board build -> build/fpga/riscv8_sa.bit
+```
+
+On the board (`build/fpga/riscv8_sa.bit`): SW15 up (full speed), SW4 up (hex), then SW3–0 = E shows
+`0000600D` (PASS; `00000BAD` = FAIL) and SW3–0 = F shows the cycle count (`0000001D` = 29).
