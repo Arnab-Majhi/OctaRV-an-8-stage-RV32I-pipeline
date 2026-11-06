@@ -23,3 +23,20 @@ module sa_mmio (
 );
     wire [5:0] off = addr[7:2];
     wire       we  = valid && store && adv;
+
+    reg [31:0] a [0:3];
+    reg [31:0] b [0:3];
+    (* ram_style = "distributed" *) reg [31:0] c_buf [0:15];
+
+    wire        busy, done, c_we;
+    wire [ 3:0] c_idx;
+    wire [31:0] c_data;
+
+    sa_top u_sa (
+        .clk(clk), .rst_n(rst_n),
+        .start(we && (off == 6'd0) && wstrb[0] && wdata[0]),
+        .a_flat({a[3], a[2], a[1], a[0]}),
+        .b_flat({b[3], b[2], b[1], b[0]}),
+        .busy(busy), .done(done), .cycles(cycles),
+        .c_we(c_we), .c_idx(c_idx), .c_data(c_data));
+
