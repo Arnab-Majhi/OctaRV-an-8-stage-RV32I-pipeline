@@ -45,3 +45,23 @@ module sa_mmio (
 
     always @(posedge clk) if (c_we) c_buf[c_idx] <= c_data;
 
+    always @(posedge clk) begin
+        if (!rst_n) begin
+            user <= 32'h0;
+            for (n = 0; n < 4; n = n + 1) begin
+                a[n] <= 32'h0;
+                b[n] <= 32'h0;
+            end
+        end else if (we) begin
+            for (n = 0; n < 4; n = n + 1) begin
+                if (off == 6'd3) begin
+                    if (wstrb[n]) user[8*n +: 8] <= wdata[8*n +: 8];
+                end else if (!busy && off[5:2] == 4'd1) begin
+                    if (wstrb[n]) a[off[1:0]][8*n +: 8] <= wdata[8*n +: 8];
+                end else if (!busy && off[5:2] == 4'd2) begin
+                    if (wstrb[n]) b[off[1:0]][8*n +: 8] <= wdata[8*n +: 8];
+                end
+            end
+        end
+    end
+
