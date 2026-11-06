@@ -69,6 +69,18 @@ Program Device → `build/fpga/riscv8_demo.bit`. All switches down, press CPU_RE
    CPI ≈ 3.6, prediction accuracy ≈ 84 %, D-cache miss rate ≈ 7 %
    (256 B caches; simulation numbers in `docs/board_vs_sim.md`).
 
+## Part 3: accelerator on the board (about 2 minutes)
+
+Set-up: Program Device → `build/fpga/riscv8_sa.bit` (`make bitstream-sa`). Press CPU_RESETN.
+SW15 up (full speed), SW4 up (hex).
+
+1. SW3–0 = E: the display shows `0000600D`. "The program multiplied 46 matrices in the array
+   and in a software loop. All 16 results of every matrix were equal, so it wrote PASS."
+2. SW3–0 = F: `0000001D` = 29 cycles for one matrix (1 clear + 12 compute + 16 copy).
+3. In the terminal: `make accel`. "Same matrices, same checksum: 334 cycles against 4,455 on
+   on-chip memory, 13.3× fewer. With cold caches at latency 25 it is 6.4×, because cache misses
+   take most of such a short program."
+
 ## Questions to expect
 
 | Question | Short answer |
