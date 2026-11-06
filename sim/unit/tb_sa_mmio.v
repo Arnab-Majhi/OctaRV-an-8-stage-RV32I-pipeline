@@ -54,3 +54,18 @@ module tb_sa_mmio;
             expect_rd(8'h20 + 4*n, 32'h10101010 * (n + 1));
         end
 
+        // a store with adv = 0 (pipeline stalled) has not happened yet
+        @(negedge clk) valid = 1; store = 1; addr = 8'h0C; wdata = 32'hDEADBEEF; wstrb = 4'hF; adv = 0;
+        repeat (3) @(negedge clk);
+        checks = checks + 1; if (user !== 32'h1234AA78) begin errors = errors + 1; $display("ERROR write without adv"); end
+        adv = 1;
+        @(negedge clk) valid = 0; store = 0; wstrb = 0;
+        checks = checks + 1; if (user !== 32'hDEADBEEF) begin errors = errors + 1; $display("ERROR write with adv"); end
+
+        // the load word holds while adv = 0
+        expect_rd(8'h0C, 32'hDEADBEEF);
+        adv = 0; addr = 8'h10; valid = 1;
+        repeat (3) @(negedge clk);
+        checks = checks + 1; if (rdata !== 32'hDEADBEEF) begin errors = errors + 1; $display("ERROR rdata not held"); end
+        valid = 0; adv = 1;
+
