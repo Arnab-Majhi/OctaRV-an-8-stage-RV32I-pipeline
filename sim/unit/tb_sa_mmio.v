@@ -34,3 +34,23 @@ module tb_sa_mmio;
     endtask
 
     integer n;
+    initial begin
+        repeat (12) @(negedge clk);
+        rst_n = 1;
+        repeat (2) @(negedge clk);
+        expect_rd(8'h04, 32'h0);             // idle
+        expect_rd(8'h0C, 32'h0);
+
+        // USER, A, B: whole words and single bytes
+        wr(8'h0C, 32'h12345678, 4'hF);  expect_rd(8'h0C, 32'h12345678);
+        checks = checks + 1; if (user !== 32'h12345678) begin errors = errors + 1; $display("ERROR user output"); end
+        wr(8'h0C, 32'hAAAAAAAA, 4'b0010); expect_rd(8'h0C, 32'h1234AA78);
+        for (n = 0; n < 4; n = n + 1) begin
+            wr(8'h10 + 4*n, 32'h01010101 * (n + 1), 4'hF);
+            wr(8'h20 + 4*n, 32'h10101010 * (n + 1), 4'hF);
+        end
+        for (n = 0; n < 4; n = n + 1) begin
+            expect_rd(8'h10 + 4*n, 32'h01010101 * (n + 1));
+            expect_rd(8'h20 + 4*n, 32'h10101010 * (n + 1));
+        end
+
