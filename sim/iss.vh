@@ -55,6 +55,7 @@
                         3'b101: s_val = ea[1] ? {16'h0, w[31:16]} : {16'h0, w[15:0]};
                         default: begin s_we = 0; s_ill = 1; end
                     endcase
+                    if (ea[31:8] == 24'h000200) s_val = mmio_load;
                 end
                 7'b0100011: begin                                                       // STORE
                     ea = a + imm_s;  s_st = 1; s_addr = ea;
@@ -68,7 +69,7 @@
                     if (s_strb[1]) w[15: 8] = s_data[15: 8];
                     if (s_strb[2]) w[23:16] = s_data[23:16];
                     if (s_strb[3]) w[31:24] = s_data[31:24];
-                    DM[ea[AW-1:2]] = w;
+                    if (ea[31:8] != 24'h000200) DM[ea[AW-1:2]] = w;
                 end
                 7'b0010011, 7'b0110011: begin                                           // OP-IMM / OP
                     s_we = 1;
