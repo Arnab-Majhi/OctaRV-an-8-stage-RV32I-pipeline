@@ -21,3 +21,29 @@ s5, s6 are r3, r4, r5, r6 with the accelerator.
 | `sa_top` | `rtl/sa_top.v` | joins control and array |
 | `sa_mmio` | `rtl/sa_mmio.v` | A and B registers, C buffer, CTRL/STATUS/CYCLES/USER registers |
 
+## 2. How the array computes
+
+```
+            b[0][0..]  b[.][1]   b[.][2]   b[.][3]      (columns of B enter from the top,
+               |          |         |         |          column j delayed by j cycles)
+ a[0][..] -> PE00 ----> PE01 ---> PE02 ---> PE03
+               |          |         |         |
+ a[1][..] -> PE10 ----> PE11 ---> PE12 ---> PE13        (rows of A enter from the left,
+               |          |         |         |          row i delayed by i cycles)
+ a[2][..] -> PE20 ----> ...
+ a[3][..] -> PE30 ----> ...
+```
+
+- At count t, row i of A receives A[i][t − i] and column j of B receives B[t − j][j].
+- So A[i][k] and B[k][j] meet in PE(i, j) at t = i + j + k, which is exactly the pair that
+  PE(i, j) must multiply. Everywhere else one of the two inputs is 0, so `acc` does not change.
+- The last pair meets in PE(3, 3) at t = 9. The feeder register and the two PE registers
+  (product, then sum) are included in the count: **C is complete after 12 compute cycles.**
+
+| Phase | Cycles | What happens |
+|---|---|---|
+| LOAD | 1 | clear the accumulators |
+| COMPUTE | 12 | feed the matrices, wait for the last sum |
+| DRAIN | 16 | copy C into the buffer the CPU reads, one word per cycle |
+| **Total** | **29** | read from the CYCLES register |
+
