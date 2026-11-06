@@ -1,0 +1,36 @@
+`timescale 1ns/1ps
+// tb_sa_mmio: the register interface: byte writes and read back, a store only
+// counts with adv, the load word holds until the next adv, STATUS, CYCLES,
+// no writes to A and B while busy, C stays readable and stable.
+module tb_sa_mmio;
+    reg clk = 0;  always #5 clk = ~clk;
+    reg rst_n = 0, valid = 0, store = 0, adv = 1;
+    reg [7:0] addr = 0;
+    reg [31:0] wdata = 0;
+    reg [3:0] wstrb = 0;
+    wire [31:0] rdata, cycles, user;
+    sa_mmio dut (.clk(clk), .rst_n(rst_n), .valid(valid), .store(store), .addr(addr),
+                 .wdata(wdata), .wstrb(wstrb), .adv(adv), .rdata(rdata), .cycles(cycles), .user(user));
+
+    integer errors = 0, checks = 0;
+
+    task wr; input [7:0] a; input [31:0] d; input [3:0] s;
+        begin
+            @(negedge clk) valid = 1; store = 1; addr = a; wdata = d; wstrb = s;
+            @(negedge clk) valid = 0; store = 0; wstrb = 0;
+        end
+    endtask
+
+    task expect_rd; input [7:0] a; input [31:0] want;
+        begin
+            @(negedge clk) valid = 1; store = 0; addr = a;
+            @(negedge clk) valid = 0;        // the word is now in "MEM2"
+            checks = checks + 1;
+            if (rdata !== want) begin
+                errors = errors + 1;
+                $display("ERROR read %h: got %h, want %h", a, rdata, want);
+            end
+        end
+    endtask
+
+    integer n;
