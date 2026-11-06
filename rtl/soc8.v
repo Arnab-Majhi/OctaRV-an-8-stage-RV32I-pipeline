@@ -98,6 +98,13 @@ module soc8 #(
 
     wire ic_acc, ic_miss, dc_acc, dc_miss, dc_wb;
 
+    // ---------------------------------------------------------------------
+    // accelerator: address decode one stage early (the result moves into MEM1
+    // with the address), so it adds no logic in front of the data port
+    // ---------------------------------------------------------------------
+    wire        dp_valid;                   // MEM1 valid as the data port sees it
+    wire [31:0] dp_rdata;                   // word from the data port
+
  // ---------------------------------------------------------------------
     // memory system
     // ---------------------------------------------------------------------
