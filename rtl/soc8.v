@@ -7,6 +7,9 @@
 //   MEM_MODE = 2 : uncached, every access goes to slow_mem  -> row 5
 //
 // Instruction and data memories are separate (Harvard), as in the 3-stage.
+//
+//   SA_EN = 1 adds the 4x4 systolic accelerator at 0x0002_0000-0x0002_00FF
+//   (sa_mmio, docs/mmio_map.md): those accesses bypass the data memory/cache.
 ////////////////////////////////////////////////////////////////////////////
 module soc8 #(
     parameter BP_EN    = 1,
@@ -17,6 +20,7 @@ module soc8 #(
     parameter DC_LINES = 64,
     parameter DC_WB    = 1,                  // D-cache policy: 1 write-back, 0 write-through
     parameter AW       = 14,                 // 16 KB instruction + 16 KB data
+    parameter SA_EN    = 0,                  // 1 = systolic accelerator
     parameter IMEM_HEX = "imem.hex",
     parameter DMEM_HEX = "dmem.hex"
 )(
