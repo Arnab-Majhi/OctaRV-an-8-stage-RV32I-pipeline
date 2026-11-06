@@ -118,7 +118,14 @@ module soc8 #(
             .rdata(sa_rdata), .cycles(dbg_sa_cycles), .user(dbg_sa_user));
         assign dp_valid = m1_valid && !m1_mmio;
         assign m2_rdata = m2_mmio ? sa_rdata : dp_rdata;
- // ---------------------------------------------------------------------
+    end else begin : g_no_sa
+        assign dp_valid      = m1_valid;
+        assign m2_rdata      = dp_rdata;
+        assign dbg_sa_cycles = 32'h0;
+        assign dbg_sa_user   = 32'h0;
+    end endgenerate
+
+    // ---------------------------------------------------------------------
     // memory system
     // ---------------------------------------------------------------------
     generate if (MEM_MODE == 0) begin : g_tcm
