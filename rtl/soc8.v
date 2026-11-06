@@ -46,7 +46,10 @@ module soc8 #(
     // data-side store bus (kept visible so synthesis cannot trim the core)
     output            dbg_st,
     output     [31:0] dbg_st_addr,
-    output     [31:0] dbg_st_data
+    output     [31:0] dbg_st_data,
+    // accelerator registers for the board display (0 when SA_EN = 0)
+    output     [31:0] dbg_sa_user,
+    output     [31:0] dbg_sa_cycles
 );
     // ---------------------------------------------------------------------
     // core
