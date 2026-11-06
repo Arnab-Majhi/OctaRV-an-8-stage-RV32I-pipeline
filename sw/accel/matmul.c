@@ -40,3 +40,11 @@ int main(void) {
             wrong += check_one();
         }
 
+    // identity x B = B, with an A and B that are not symmetric
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++) {
+            A[i][j] = (i == j);
+            B[i][j] = EX_B[i][j];
+        }
+    wrong += check_one();
+
