@@ -1,3 +1,16 @@
+# 4×4 systolic matrix accelerator
+
+Computes **C = A × B** for 4×4 matrices of signed INT8, with INT32 results. RV32I has no
+multiply instruction, so software needs a shift-and-add loop for every one of the 64
+products. Register map: `docs/mmio_map.md`.
+
+**Status:** implemented and verified in simulation, timing met at 100 MHz in the board
+build (`build/fpga/riscv8_sa.bit`). Not yet run on the real board.
+
+It is switched on with the `soc8` parameter `SA_EN = 1` (default 0). With `SA_EN = 0` the
+design is the same as before, so r2–r6 keep their measured results. Configurations s3, s4,
+s5, s6 are r3, r4, r5, r6 with the accelerator.
+
 ## 1. Blocks
 
 | Module | File | Job |
@@ -98,16 +111,3 @@ make bitstream-sa               # board build -> build/fpga/riscv8_sa.bit
 
 On the board (`build/fpga/riscv8_sa.bit`): SW15 up (full speed), SW4 up (hex), then SW3–0 = E shows
 `0000600D` (PASS; `00000BAD` = FAIL) and SW3–0 = F shows the cycle count (`0000001D` = 29).
-# 4×4 systolic matrix accelerator
-
-Computes **C = A × B** for 4×4 matrices of signed INT8, with INT32 results. RV32I has no
-multiply instruction, so software needs a shift-and-add loop for every one of the 64
-products. Register map: `docs/mmio_map.md`.
-
-**Status:** implemented and verified in simulation, timing met at 100 MHz in the board
-build (`build/fpga/riscv8_sa.bit`). Not yet run on the real board.
-
-It is switched on with the `soc8` parameter `SA_EN = 1` (default 0). With `SA_EN = 0` the
-design is the same as before, so r2–r6 keep their measured results. Configurations s3, s4,
-s5, s6 are r3, r4, r5, r6 with the accelerator.
-
