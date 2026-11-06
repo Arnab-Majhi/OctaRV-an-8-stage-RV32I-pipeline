@@ -5,3 +5,5 @@ r4,5.0,-1.138,162.9,2174,121,2066,8.5,u_core/pc_if1_reg[2]/C,u_core/pc_if1_reg[6
 r3,5.0,-0.781,173.0,1426,103,1245,7.5,u_core/ex1_f2_reg[1]/C,u_core/ex2_res_reg[21]/D
 r2,5.0,-0.790,172.7,1215,45,1012,7.5,u_core/ex1_rs1v_reg[7]/C,u_core/ex2_res_reg[0]/D
 r5,5.0,-0.729,174.6,1518,103,1500,7.5,u_core/ex2_res_reg[9]/C,u_core/ex2_taken_reg/D
+s3,5.0,-0.764,173.5,1841,143,1647,7.5,u_core/u_wb/wb_val_reg[19]/C,u_core/u_ex2/ex2_res_reg[0]/D
+s6,5.0,-0.882,170.0,2435,143,2565,8.5,u_core/u_if1/pc_if1_reg[3]_replica/C,u_core/u_if1/pc_if1_reg[5]/D

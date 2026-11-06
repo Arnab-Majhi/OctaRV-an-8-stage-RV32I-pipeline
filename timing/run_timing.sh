@@ -6,6 +6,7 @@
 #
 #   r1 : 3-stage baseline (baseline3/, corrected copy of RISCV_Three_Stage)
 #   r2..r6 : 8-stage configurations (same meaning as sim/run_sim.sh)
+#   s3, s6 : r3, r6 with the systolic accelerator (only when named)
 set -e
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 RW="$(cd "$ROOT" && pwd -W)"                 # Windows-style path for Vivado
@@ -21,6 +22,8 @@ declare -A GEN=(
   [r4]="BP_EN=1 MEM_MODE=1 LATENCY=1"
   [r5]="BP_EN=1 MEM_MODE=2 LATENCY=25"
   [r6]="BP_EN=1 MEM_MODE=1 LATENCY=25"
+  [s3]="BP_EN=1 MEM_MODE=0 SA_EN=1"
+  [s6]="BP_EN=1 MEM_MODE=1 LATENCY=25 SA_EN=1"
 )
 
 mkdir -p "$ROOT/results"
