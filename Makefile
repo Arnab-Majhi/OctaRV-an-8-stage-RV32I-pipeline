@@ -39,7 +39,7 @@ SWEEP_PROGS ?= $(BENCH)
 VIVADO_BIN := /c/AMDDesignTools/2025.2/Vivado/bin
 
 .PHONY: help programs sim unit units units-sweep sweep boardsim all-progs addition sort negative fibonacci xor \
-        $(PROGRAMS) trace regress base3 compare timing stage-paths bitstream bitstream-lab bitstream-sa accel accel-regress $(ACCEL) tables clean fuzz fuzz3 check coverage
+        $(PROGRAMS) trace regress base3 compare timing stage-paths bitstream bitstream-lab bitstream-sa board-ui accel accel-regress $(ACCEL) tables clean fuzz fuzz3 check coverage
 
 help:
 	@echo "Programs (run on CFG=$(CFG), every instruction checked against the reference model):"
@@ -73,6 +73,7 @@ help:
 	@echo "  make accel-regress   all normal programs with the accelerator present (s3, s6)"
 	@echo "  make bitstream-sa    accelerator board demo -> build/fpga/riscv8_sa.bit"
 	@echo "  make boardsim PROG=matmul SA=1   simulate that build"
+	@echo "  make board-ui        window to program the Nexys A7 and show the switch settings"
 	@echo "  make boardsim PROG=lab_addition LAB=1   simulate that lab-style build"
 	@echo "  make tables          rebuild results/RESULTS.md from the CSV files"
 	@echo "  make clean           delete simulation outputs (keeps programs and the bitstream)"
@@ -205,6 +206,10 @@ bitstream-lab:
 SA_PROG ?= matmul
 bitstream-sa:
 	bash fpga/build_bitstream.sh $(SA_PROG) 1 1
+
+# window that programs the board with a chosen bitstream and shows the switch settings
+board-ui:
+	py -3 tools/board_ui.py
 
 tables:
 	bash results/make_tables.sh
