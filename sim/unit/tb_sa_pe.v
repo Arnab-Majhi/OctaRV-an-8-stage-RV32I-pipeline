@@ -30,3 +30,40 @@ module tb_sa_pe;
         end
     endtask
 
+    initial begin
+        vals[0] = -128; vals[1] = 127; vals[2] = 0; vals[3] = 1;
+        vals[4] = -1;   vals[5] = 64;  vals[6] = -64; vals[7] = 100;
+        clear;
+        // every pair: product in acc two edges after the inputs
+        for (x = 0; x < 8; x = x + 1)
+            for (y = 0; y < 8; y = y + 1) begin
+                clear;
+                a = vals[x]; b = vals[y];
+                @(negedge clk);
+                check(a_out, vals[x], "a_out");
+                check(b_out, vals[y], "b_out");
+                a = 0; b = 0;
+                @(negedge clk);
+                check(acc, vals[x] * vals[y], "product");
+            end
+        // 16 x (-128 x -128) stays exact in 32 bits, and zeros leave acc alone
+        clear;
+        total = 0;
+        repeat (16) begin
+            a = -128; b = -128; total = total + 16384;
+            @(negedge clk);
+        end
+        a = 0; b = 0;
+        repeat (5) @(negedge clk);
+        check(acc, total, "accumulate");
+        repeat (5) @(negedge clk);
+        check(acc, total, "hold");
+        clear;
+        repeat (2) @(negedge clk);
+        check(acc, 0, "clear");
+
+        if (errors == 0) $display("PASS tb_sa_pe (%0d checks)", cases);
+        else             $display("FAIL tb_sa_pe errors=%0d", errors);
+        $finish;
+    end
+
