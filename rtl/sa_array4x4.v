@@ -15,3 +15,20 @@ module sa_array4x4 (
     wire [7:0] ah [0:3][0:4];               // a between the columns of row i
     wire [7:0] bv [0:4][0:3];               // b between the rows of column j
 
+    genvar i, j;
+    generate
+        for (i = 0; i < 4; i = i + 1) begin : g_edge
+            assign ah[i][0] = a_west[8*i +: 8];
+            assign bv[0][i] = b_north[8*i +: 8];
+        end
+        for (i = 0; i < 4; i = i + 1) begin : g_row
+            for (j = 0; j < 4; j = j + 1) begin : g_col
+                sa_pe u_pe (
+                    .clk(clk), .clr(clr),
+                    .a_in(ah[i][j]), .b_in(bv[i][j]),
+                    .a_out(ah[i][j+1]), .b_out(bv[i+1][j]),
+                    .acc(c_flat[32*(4*i + j) +: 32]));
+            end
+        end
+    endgenerate
+endmodule
