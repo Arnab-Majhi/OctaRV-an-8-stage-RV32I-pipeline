@@ -59,3 +59,9 @@ module sa_ctrl (
         end
     end
 
+    assign busy  = (st == S_LOAD) || (st == S_COMPUTE) || (st == S_DRAIN);
+    assign done  = (st == S_DONE);
+    assign clr   = (st == S_LOAD);
+    assign c_we  = (st == S_DRAIN);
+    assign c_idx = t;
+
