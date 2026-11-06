@@ -18,6 +18,7 @@ module tb_soc8;
     parameter BTB_BITS = 6;
     parameter AW       = 14;
     parameter MAXCYC   = 60000000;
+    parameter SA_EN    = 0;
 
     localparam W = 1 << (AW - 2);
 
@@ -30,7 +31,7 @@ module tb_soc8;
 
     soc8 #(
         .BP_EN(BP_EN), .BTB_BITS(BTB_BITS), .MEM_MODE(MEM_MODE), .LATENCY(LATENCY),
-        .IC_LINES(IC_LINES), .DC_LINES(DC_LINES), .DC_WB(DC_WB), .AW(AW),
+        .IC_LINES(IC_LINES), .DC_LINES(DC_LINES), .DC_WB(DC_WB), .AW(AW), .SA_EN(SA_EN),
         .IMEM_HEX("imem.hex"), .DMEM_HEX("dmem.hex")
     ) DUT (
         .clk(clk), .rst_n(rst_n), .cnt_clear(1'b0), .cnt_sel(4'd0), .cnt_out(cnt_out),
