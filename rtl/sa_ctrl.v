@@ -65,3 +65,15 @@ module sa_ctrl (
     assign c_we  = (st == S_DRAIN);
     assign c_idx = t;
 
+    genvar g;
+    generate
+        for (g = 0; g < 4; g = g + 1) begin : g_feed
+            wire [1:0] k  = t - g;          // element index, valid while on = 1
+            wire       on = (st == S_COMPUTE) && (t >= g) && (t < g + 4);
+            always @(posedge clk) begin
+                a_west[8*g +: 8]  <= on ? a_flat[8*(4*g + k) +: 8] : 8'h00;
+                b_north[8*g +: 8] <= on ? b_flat[8*(4*k + g) +: 8] : 8'h00;
+            end
+        end
+    endgenerate
+endmodule
