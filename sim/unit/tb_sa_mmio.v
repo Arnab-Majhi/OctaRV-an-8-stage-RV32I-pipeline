@@ -85,3 +85,27 @@ module tb_sa_mmio;
         expect_rd(8'h08, 32'd29);
         checks = checks + 1; if (cycles !== 32'd29) begin errors = errors + 1; $display("ERROR cycles output"); end
 
+        // A rows hold 1,2,3,4; B rows hold 0x10,0x20,0x30,0x40 (signed INT8)
+        // C[i][j] = (i+1) x (16 + 32 + 48 + 64) = (i+1) x 160
+        for (n = 0; n < 16; n = n + 1) expect_rd(8'h40 + 4*n, 160 * (n / 4 + 1));
+        for (n = 0; n < 16; n = n + 1) expect_rd(8'h40 + 4*n, 160 * (n / 4 + 1));
+
+        // unused offsets read 0; a store to C does nothing
+        expect_rd(8'h30, 32'h0);
+        expect_rd(8'h80, 32'h0);
+        wr(8'h40, 32'hFFFFFFFF, 4'hF);
+        expect_rd(8'h40, 32'd160);
+        // DONE stays 1 until the next START
+        expect_rd(8'h04, 32'h1);
+        wr(8'h00, 32'h1, 4'hF);
+        expect_rd(8'h04, 32'h2);
+
+        if (errors == 0) $display("PASS tb_sa_mmio (%0d checks)", checks);
+        else             $display("FAIL tb_sa_mmio errors=%0d", errors);
+        $finish;
+    end
+
+    initial begin
+        #1000000 $display("FAIL tb_sa_mmio timeout"); $finish;
+    end
+endmodule
