@@ -56,6 +56,7 @@ make stage-paths CFG=r3       # slowest path ending in each stage (after make ti
 make bitstream PROG=bsort     # Nexys A7 bitstream -> build/fpga/riscv8_demo.bit
 make bitstream-lab            # lab-style board demo (PC on the LEDs) -> build/fpga/riscv8_lab.bit
 make bitstream-sa             # accelerator board demo -> build/fpga/riscv8_sa.bit
+make board-ui                 # window: program the board and show the switch settings
 make tables                   # rebuild results/RESULTS.md from the CSV files
 make clean                    # delete simulation outputs (keeps programs and the bitstream)
 ```
@@ -76,6 +77,7 @@ make clean                    # delete simulation outputs (keeps programs and th
 | `baseline3/` | the 3-stage processor used as the comparison baseline (configuration r1) |
 | `timing/` | Vivado synthesis/place/route scripts for Fmax and area |
 | `fpga/` | Nexys A7-100T demo (top level, pins, bitstream script) |
+| `tools/` | `board_ui.py`: window to program the board (`make board-ui`) |
 | `results/` | CSV results, regression logs, Vivado reports and `make_tables.sh` (builds `RESULTS.md`) |
 | `build/` | generated files (programs, simulations, Vivado runs); can be deleted |
 
@@ -209,3 +211,22 @@ the PC on the LEDs moves on every clock tick. `riscv8_sa.bit` runs `matmul`:
 at full speed in hex (SW15, SW4 up), SW3-0 = E shows `0000600D` when the
 accelerator's results equal the software's. Step-by-step instructions are in
 `docs/demo_script.md`.
+
+### Board UI (`tools/board_ui.py`)
+
+A small window (Python 3 with tkinter, Windows) that programs the board without
+opening Vivado:
+
+```
+make board-ui                                  # the window
+py -3 tools/board_ui.py --check                # is a board connected? (no programming)
+py -3 tools/board_ui.py --program build/fpga/riscv8_sa.bit   # program one bitstream, no window
+```
+
+It lists the bitstreams in `build/fpga/` and `fpga/` (or browse to any `.bit`),
+programs the board through Vivado's hardware manager, and remembers the last
+bitstream in `build/board_ui_last.json`. The board sends nothing back to the
+PC, so the window cannot read the switches or the display: it shows which
+switches to set and what the display should show, and you can click the
+switches in the window to see what each setting does. Vivado is taken from
+`C:/AMDDesignTools/2025.2/Vivado/bin`; set `VIVADO_BIN` to use another install.
