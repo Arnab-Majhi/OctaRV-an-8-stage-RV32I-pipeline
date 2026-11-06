@@ -42,3 +42,22 @@ INT8 values are signed (−128 … 127); every C element is the exact INT32 sum 
 products (|C| ≤ 4 × 16,384 = 65,536, so no overflow). Byte and half-word stores work on A,
 B and USER. Other offsets read 0. CYCLES is also shown on the display with SW3–0 = F.
 
+## 3. Driver sequence (`sw/accel/matmul_data.h`)
+
+```c
+#define SA ((volatile unsigned *)0x00020000)
+for (i = 0; i < 4; i++) SA[4 + i] = pack(A[i]);    // A rows
+for (k = 0; k < 4; k++) SA[8 + k] = pack(B[k]);    // B rows
+SA[0] = 1;                                          // START
+while (!(SA[1] & 1)) ;                              // wait for DONE
+for (i = 0; i < 16; i++) C[i] = SA[16 + i];         // read C
+SA[3] = equal(C, C_software) ? 0x600D : 0xBAD;      // result to the display
+```
+
+## 4. Testing
+
+- `tb_sa_mmio`: every register written and read back; START; DONE readable; stalls.
+- Lockstep testbench: the reference model has no accelerator, so loads from
+  `0x0002_00xx` take the value the hardware returned (stores are still checked).
+- `make accel-regress`: all 18 normal programs pass with the accelerator present, with the
+  same cycle counts as without it.
