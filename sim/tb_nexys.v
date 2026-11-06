@@ -25,7 +25,12 @@ module tb_nexys;
 `else
     localparam MM = 1;
 `endif
-    top_nexys #(.DB_BITS(4), .MEM_MODE(MM)) top (
+`ifdef SA_ON
+    localparam SAE = 1;                      // xvlog -d SA_ON: accelerator build
+`else
+    localparam SAE = 0;
+`endif
+    top_nexys #(.DB_BITS(4), .MEM_MODE(MM), .SA_EN(SAE)) top (
         .clk100(clk100), .cpu_resetn(resetn), .btnc(btnc), .btnu(btnu), .sw(sw),
         .led(led), .led16_r(), .led16_g(), .led16_b(), .led17_r(), .led17_g(), .led17_b(),
         .seg(seg), .dp(), .an(an));
