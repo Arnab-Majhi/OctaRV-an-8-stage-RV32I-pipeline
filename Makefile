@@ -201,9 +201,14 @@ LAB_PROG ?= lab_addition
 bitstream-lab:
 	bash fpga/build_bitstream.sh $(LAB_PROG) 0
 
+# systolic accelerator board demo: matmul, caches, PASS code on the display
+SA_PROG ?= matmul
+bitstream-sa:
+	bash fpga/build_bitstream.sh $(SA_PROG) 1 1
+
 tables:
 	bash results/make_tables.sh
 
 clean:
-	rm -rf build/sim build/sim3 build/simtrace build/simsweep build/unit build/simboard build/simfuzz* build/fuzz build/simdbg
+	rm -rf build/sim build/sim3 build/simtrace build/simsweep build/unit build/simboard build/simfuzz* build/fuzz build/simdbg build/simsa
 	rm -f build/make_sim.csv build/make_trace.csv build/make_regress.csv build/make_base3.csv build/make_sweep.csv
