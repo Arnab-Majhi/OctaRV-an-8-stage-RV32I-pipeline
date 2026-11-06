@@ -28,3 +28,15 @@ static void fill(signed char M[4][4], int v) {
         for (int j = 0; j < 4; j++) M[i][j] = (signed char)v;
 }
 
+int main(void) {
+    int wrong = 0;
+
+    // extreme values, the largest result in size (4 x -128 x -128 = 65,536)
+    static const signed char ext[] = {-128, 127, 0, 1, -1};
+    for (int x = 0; x < 5; x++)
+        for (int y = 0; y < 5; y++) {
+            fill(A, ext[x]);
+            fill(B, ext[y]);
+            wrong += check_one();
+        }
+
