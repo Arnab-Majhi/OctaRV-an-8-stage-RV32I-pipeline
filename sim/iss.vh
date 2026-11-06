@@ -48,11 +48,11 @@
                     r  = w >> {ea[1:0], 3'b000};
                     s_we = 1;
                     case (f3)
-                        3'b000: s_val = sext(r & 32'hFF, 8);
-                        3'b001: s_val = sext((ea[1] ? w[31:16] : w[15:0]), 16);
-                        3'b010: s_val = w;
-                        3'b100: s_val = r & 32'hFF;
-                        3'b101: s_val = ea[1] ? {16'h0, w[31:16]} : {16'h0, w[15:0]};
+                        3'b000: s_val = sext(r & 32'hFF, 8);                            //LB
+                        3'b001: s_val = sext((ea[1] ? w[31:16] : w[15:0]), 16);         //LH
+                        3'b010: s_val = w;                                              //LW
+                        3'b100: s_val = r & 32'hFF;                                     //LBU
+                        3'b101: s_val = ea[1] ? {16'h0, w[31:16]} : {16'h0, w[15:0]};   //LHU
                         default: begin s_we = 0; s_ill = 1; end
                     endcase
                     if (ea[31:8] == 24'h000200) s_val = mmio_load;
