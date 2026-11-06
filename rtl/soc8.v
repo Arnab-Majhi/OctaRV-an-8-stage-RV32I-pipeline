@@ -105,6 +105,19 @@ module soc8 #(
     wire        dp_valid;                   // MEM1 valid as the data port sees it
     wire [31:0] dp_rdata;                   // word from the data port
 
+    generate if (SA_EN != 0) begin : g_sa
+        reg         m1_mmio, m2_mmio;
+        wire [31:0] sa_rdata;
+        always @(posedge clk) begin
+            if (!d_stall) m1_mmio <= (ex2_addr[31:8] == 24'h000200);
+            if (m1_adv)   m2_mmio <= m1_mmio;
+        end
+        sa_mmio u_mmio (
+            .clk(clk), .rst_n(rst_n), .valid(m1_valid && m1_mmio), .store(m1_store),
+            .addr(m1_addr[7:0]), .wdata(m1_wdata), .wstrb(m1_wstrb), .adv(m1_adv),
+            .rdata(sa_rdata), .cycles(dbg_sa_cycles), .user(dbg_sa_user));
+        assign dp_valid = m1_valid && !m1_mmio;
+        assign m2_rdata = m2_mmio ? sa_rdata : dp_rdata;
  // ---------------------------------------------------------------------
     // memory system
     // ---------------------------------------------------------------------
