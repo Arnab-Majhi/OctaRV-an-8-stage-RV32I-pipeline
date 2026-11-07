@@ -9,5 +9,6 @@ xsim.dir/
 *.str
 webtalk*
 .vscode/
+__pycache__/
 # official result logs are kept
 !results/**/*.log
