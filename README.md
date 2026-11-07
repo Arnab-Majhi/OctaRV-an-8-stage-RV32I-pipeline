@@ -45,6 +45,9 @@ make boardsim                 # board top level (clock gate, step mode), PROG=bs
 make boardsim PROG=code_addition MEM=0 # the same with 1-cycle on-chip memory
 make check                    # units + regress + fuzz N=20: run before every merge
 make coverage                 # which instructions / forwarding cases the tests reach -> build/coverage.md
+make matmul                   # accelerator result checked against software (on s3)
+make matmul_hw                # one matrix multiplication on the accelerator (334 cycles on s3)
+make matmul_sw                # the same multiplication in software (4,455 cycles on s3)
 make accel                    # systolic accelerator programs on s3..s6
 make accel-regress            # all normal programs with the accelerator present
 make boardsim PROG=matmul SA=1   # board top level with the accelerator

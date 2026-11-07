@@ -73,6 +73,7 @@ help:
 	@echo "                       MEM=0: 1-cycle on-chip memory -> bitstreams/<name>_mem0.bit"
 	@echo "  make bitstream-sa    = make bitstream PROG=matmul (accelerator board demo)"
 	@echo "  make board-ui        window to program the Nexys A7 and show the switch settings"
+	@echo "  make matmul | matmul_hw | matmul_sw   one accelerator program on s3 (hardware vs software)"
 	@echo "  make accel           systolic accelerator programs on s3..s6 (r3..r6 + accelerator)"
 	@echo "  make accel-regress   all normal programs with the accelerator present (s3, s6)"
 	@echo "  make boardsim PROG=matmul SA=1   board top level with the accelerator"
