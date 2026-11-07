@@ -45,6 +45,14 @@ cd "$W"
 for c in $CFGS; do
   name="${c%%=*}"
   if [[ "$c" == *=* ]]; then g="${c#*=}"; else g="${GEN[$c]}"; fi
+  if [[ "$c" != *=* && -z "${GEN[$c]+x}" ]]; then
+    if [ "$c" = r1 ]; then
+      echo "r1 is the 3-stage baseline: use  make base3 PROG=<program>  or  make compare PROG=<program>" >&2
+    else
+      echo "unknown configuration '$c' (known: ${!GEN[*]})" >&2
+    fi
+    exit 1
+  fi
   params=$(echo "$g" | sed -E 's/([A-Z_]+)=([0-9]+)/.\1(\2)/g')
   echo "module top_$name; tb_soc8 #($params) t(); endmodule" >> cfg_tops.v
 done

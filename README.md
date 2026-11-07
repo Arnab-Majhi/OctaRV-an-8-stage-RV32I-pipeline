@@ -30,6 +30,7 @@ make bsort                    # any program: bsort crc32 sieve transpose listcha
 make hazards                  # directed tests: hazards byteload isa_selfcheck nohazard btb_alias
 make bsort CFG=r6             # any configuration r2..r6 (default r3)
 make all-progs CFG=r6         # every program on one configuration
+make base3 PROG=bsort         # the 3-stage baseline (r1)
 make compare PROG=fibonacci   # same program on the 3-stage and the 8-stage
 make trace PROG=hazards       # cycle-by-cycle pipeline trace (LINES=80 for more)
 
@@ -135,13 +136,17 @@ make clean                    # delete simulation outputs (keeps programs and th
 
 | Name | Configuration |
 |---|---|
-| r1 | 3-stage baseline |
+| r1 | 3-stage baseline (`baseline3/`): run with `make base3` or `make compare`, not `CFG=r1` |
 | r2 | 8-stage, predict not-taken, on-chip memory |
 | r3 | 8-stage + branch prediction, on-chip memory |
 | r4 | 8-stage + branch prediction + L1 caches, fast main memory (latency 1): cost of the caches |
 | r5 | 8-stage + branch prediction, no cache, slow main memory (latency 25): why caches are needed |
 | r6 | 8-stage + branch prediction + L1 caches, slow main memory (latency 25): benefit of the caches |
 | s3, s4, s5, s6 | r3, r4, r5, r6 with the systolic accelerator |
+
+`CFG=` (and `run_sim.sh -c`) accepts only r2..r6 and s3..s6. Any other name stops
+with an error instead of silently running the default r3. A custom configuration
+can still be given as `name=GENERICS`, e.g. `r6_l50=BP_EN=1,MEM_MODE=1,LATENCY=50`.
 
 ## How to run the scripts directly (Git Bash, Vivado 2025.2)
 
