@@ -54,21 +54,6 @@ KINDS = {
             ("8. Step with BTNC", {12, 4, 3, 2, 0},
              "Step mode: each BTNC press is one clock. LEDs and display (choice D: SW3, SW2, SW0 up) show the PC."),
         ]),
-    "lab": dict(
-        title="Lab-style demo (lab_addition, PC on the LEDs)",
-        about="The lab's own program (100 + 2, then back to 0, forever) on 1-cycle on-chip memory, "
-              "so the PC moves on every clock.",
-        expect={},
-        presets=[
-            ("1. PC on the LEDs at 1 Hz", {14, 13, 12},
-             "Press CPU_RESETN. LEDs count 0, 4, 8 … in binary. At 0x2c and 0x38 the PC waits 3 extra "
-             "seconds (load-use stall). After the jalr at 0x3c it runs to 0x4c, then jumps to 0: "
-             "the 4 wrong-path instructions are flushed. One pass = 26 clocks."),
-            ("2. Step, PC on the display", {12, 4, 3, 2, 0},
-             "Step mode: each BTNC press is one clock. The display shows the PC in hex."),
-            ("3. Instructions committed", {14, 13, 12, 4, 0},
-             "Display choice 1 (only SW0 up): the instruction count, one clock per second."),
-        ]),
     "demo": dict(
         title="Main board demo (bsort, caches, branch prediction)",
         about="Bubble sort of 200 numbers with 256 B caches and 25-cycle memory, so misses are easy to see.",
@@ -85,8 +70,33 @@ KINDS = {
              "SW15 back down: the CPU stops. Change SW3–SW0 (see the Display choices tab) to read each counter: "
              "CPI ≈ 3.6, prediction ≈ 84 %, D-cache miss rate ≈ 7 %."),
         ]),
-    "other": dict(title="Other bitstream", about="Unknown build: only the general switch meanings apply.",
-                  expect={}, presets=[]),
+    # any other program built with make bit-<name>: checks that work for every program
+    # (each program ends by jumping to address 0, so it restarts forever)
+    "other": dict(
+        title="Program bitstream",
+        about="One of our programs on the 8-stage pipeline (built with make bit-<name>). "
+              "The program ends by jumping to address 0, so it restarts forever.",
+        expect={},
+        presets=[
+            ("1. Step: the pipeline fills", {0},
+             "All down except SW0 (display choice 1: instructions). Press CPU_RESETN, then BTNC once per clock: "
+             "the count stays 0 while the first instruction moves through the 8 stages "
+             "(about 30 presses more for each I-cache miss in a cache build)."),
+            ("2. PC on the LEDs, 1 Hz", {14, 13, 12},
+             "Press CPU_RESETN. LED15–0 show the PC in binary, one clock per second: watch it step by 4, "
+             "jump at branches and go back to 0 when the program restarts."),
+            ("3. Step, PC on the display", {12, 4, 3, 2, 0},
+             "Step mode, display choice D (SW3, SW2, SW0 up) in hex: each BTNC press is one clock and the "
+             "display shows the PC."),
+            ("4. Slow mode, 8 Hz: events", {14},
+             "LED9–0 follow the PC; LED15–10 light on taken branches, mispredicts, load-use stalls and cache "
+             "misses; LD16 / LD17 green or red for cache hits and branch guesses."),
+            ("5. Full speed: instructions", {15, 0},
+             "SW15 up: 100 MHz. Display choice 1 (only SW0 up): the instruction count races upwards."),
+            ("6. Freeze and read counters", {4},
+             "SW15 back down: the CPU stops. Change SW3–SW0 (see the Display choices tab) to read each "
+             "counter in hex: 0 cycles, 1 instructions, 3 mispredicts, 5 I-cache misses, 7 D-cache misses."),
+        ]),
 }
 
 
@@ -95,11 +105,10 @@ ABOUT_PLAIN = {
     "sa": "The board does 46 multiplications of small number tables (4×4 matrices). Each one is done twice: "
           "by our new multiplying hardware (the accelerator) and by an ordinary program. If both always get "
           "the same answer, the display shows 600d, which reads like “GOOD”.",
-    "lab": "The board runs the tiny program from our lab: it adds 100 + 2, then starts again, forever. "
-           "Slowed down, you can watch the processor walk through the program on the LEDs.",
     "demo": "The board sorts 200 numbers into order, again and again. The counters on the display show how "
             "the processor spent its time: work done, wrong guesses, and waiting for memory.",
-    "other": "A bitstream this window does not know. The switch meanings below still apply.",
+    "other": "The board runs one of our test programs, again and again. Pick a check on the left to watch "
+             "the processor step through it, or let it run and read the counters on the display.",
 }
 SEE = {  # one entry per preset in KINDS: what you will see, in simple words
     "sa": [
@@ -126,14 +135,6 @@ SEE = {  # one entry per preset in KINDS: what you will see, in simple words
         "Nothing moves until you press the middle button (BTNC). Each press moves the processor one step, "
         "and the display shows where it is now in the program.",
     ],
-    "lab": [
-        "The LEDs count up in binary, one step per second: that is the processor reading the program, one "
-        "instruction after another. Twice it pauses for 3 seconds: an instruction needs a number that is "
-        "still being read from memory, so it waits. At the end it jumps back to the start and repeats.",
-        "Each press of the middle button (BTNC) moves the processor one step. The display shows where it "
-        "is in the program, so you can follow it at your own pace.",
-        "The display counts how many instructions the processor has finished, going up once a second.",
-    ],
     "demo": [
         "Press the middle button (BTNC) again and again. For the first 8 presses the count stays 0: the "
         "first instruction is still moving through the 8 stages of the processor, like a car on an "
@@ -145,7 +146,22 @@ SEE = {  # one entry per preset in KINDS: what you will see, in simple words
         "The processor is paused. Change SW3–SW0 (see the Display choices tab) to read the different counters, for example how many "
         "instructions were done and how often the processor guessed wrong.",
     ],
-    "other": [],
+    "other": [
+        "Press the middle button (BTNC) again and again. At first the count stays 0: the first instruction "
+        "is still moving through the 8 stages of the processor, like a car on an assembly line (and, in a "
+        "cache build, waiting for the program to arrive from slow memory). Then it comes out and the count "
+        "starts going up.",
+        "The 16 LEDs show, as a binary number, where the processor is in the program, changing once a "
+        "second. Short programs come back to 0 quickly and start again.",
+        "Nothing moves until you press the middle button (BTNC). Each press moves the processor one step, "
+        "and the display shows where it is now in the program.",
+        "The LEDs flicker as the processor moves through the program. The left LEDs and the two colour LEDs "
+        "flash when it jumps, guesses wrong or has to wait for memory.",
+        "The program now runs millions of steps per second, too fast to see, and restarts every time it "
+        "ends, so the number of finished instructions races upwards.",
+        "The processor is paused. Change SW3–SW0 (see the Display choices tab) to read the different "
+        "counters, for example how many instructions were done and how often the processor guessed wrong.",
+    ],
 }
 SELECT_PLAIN = {
     0x0: "how many clock ticks have passed. One tick is one step of the processor.",
@@ -222,13 +238,17 @@ def plain(sw, kind):
 
 
 def kind_of(path):
-    n = os.path.basename(path).lower()
-    return "sa" if "_sa" in n else "lab" if "lab" in n else "demo" if "demo" in n else "other"
+    # bitstreams are named after their program (make bit-matmul -> matmul.bit); matmul and bsort
+    # have their own guided checks (riscv8_sa / riscv8_demo: older builds of the same two),
+    # any other program gets the general switch help
+    n = os.path.splitext(os.path.basename(path).lower())[0]
+    return "sa" if n in ("matmul", "riscv8_sa") else \
+           "demo" if n in ("bsort", "riscv8_demo") else "other"
 
 
 def find_bitstreams():
     seen, out = set(), []
-    for pat in ("build/fpga/*.bit", "fpga/*.bit"):
+    for pat in ("bitstreams/*.bit", "build/fpga/*.bit", "fpga/*.bit"):
         for p in sorted(glob.glob(os.path.join(ROOT, pat))):
             p = os.path.normpath(p)
             if p not in seen:
@@ -251,8 +271,9 @@ def describe(sw, kind):
     if ex:
         disp += f"\nShould show: {ex[0] if 4 in sw else ex[1]}  ({ex[2]})"
     elif sel >= 0xE:
-        disp += "\nThis build has no accelerator, so it shows 0." if kind != "other" else ""
-    leds = ("LED15–0 = PC bits 15–0 (lab style)." if 12 in sw else EVENT_LEDS)
+        disp += ("\nThis build has no accelerator, so it shows 0." if kind == "demo"
+                 else "\nOnly builds with the accelerator use this; other programs show 0.")
+    leds = ("LED15–0 = PC bits 15–0." if 12 in sw else EVENT_LEDS)
     if 15 in sw and 12 not in sw:
         leds += "\nAt full speed each event LED stays on ~20 ms, so busy ones look steadily lit and the PC LEDs just glow."
     return f"Clock:   {clock}\nDisplay: {disp}\nLEDs:    {leds}"
@@ -651,7 +672,12 @@ def gui():
         state["kind"] = kind_of(p) if p else "other"
         state["preset"] = None
         K = KINDS[state["kind"]]
-        title.configure(text=K["title"]); about.configure(text=ABOUT_PLAIN[state["kind"]])
+        head = K["title"]
+        if state["kind"] == "other" and p:                 # name the program: addition.bit -> addition
+            name = os.path.splitext(os.path.basename(p))[0]
+            mem = "1-cycle on-chip memory" if name.endswith("_mem0") else "256 B caches, 25-cycle memory"
+            head = f"Program: {name[:-5] if name.endswith('_mem0') else name} ({mem})"
+        title.configure(text=head); about.configure(text=ABOUT_PLAIN[state["kind"]])
         if p and os.path.exists(p):
             info.configure(text=f"built {time.strftime('%d %b %Y %H:%M', time.localtime(os.path.getmtime(p)))}"
                                 f" · {os.path.getsize(p) / 1e6:.1f} MB")
