@@ -2,8 +2,8 @@
 
 Two parts: the **terminal** (simulation, every instruction checked) and the **board**
 (Nexys A7, real hardware). Git Bash in `RISCV_8_stage/`, Vivado 2025.2 installed.
-Before the demo: programs are in `build/progs/`, the bitstream in
-`build/fpga/riscv8_demo.bit`. Every simulation command writes to `build/make_*.csv`,
+Before the demo: programs are in `build/progs/`, the bitstreams in
+`bitstreams/` (`make bit-bsort`, `make bit-matmul`). Every simulation command writes to `build/make_*.csv`,
 never to `results/`.
 
 ## Part 1: terminal (about 5 minutes)
@@ -18,33 +18,10 @@ never to `results/`.
 | 6 | `make units` | "Every memory and predictor module also has its own testbench: 9 of 9 pass." |
 | 7 | `cat results/RESULTS.md` | "All results in one place: 1.73× clock, 1.75× faster on average." |
 
-## Part 2a: lab-style PC demo (about 2 minutes)
-
-The same demo as the lab's 3-stage board: the lab's program (`sw/board/lab_addition.hex`,
-the lab's `imem.hex` unchanged: 100 + 2, then `ret` to address 0, so it repeats forever)
-and the PC on the 16 LEDs.
-
-Set-up: Program Device → `build/fpga/riscv8_lab.bit` (`make bitstream-lab`; 1-cycle on-chip
-memory, so the PC moves on every clock). Switches: **SW12 up** (LED15–0 = PC), **SW15–14 = 01**
-(slow) and **SW13 up** (1 Hz). Press CPU_RESETN.
-
-1. The LEDs count the PC in binary: 0, 4, 8, … 0x3c, then back to 0. "One clock per second,
-   the PC goes up by 4 every second, like the lab's 3-stage."
-2. The LEDs show the **fetch** PC (IF1). At 0x2c and again at 0x38 it stops for 3 extra
-   seconds: two stages further on, the instruction in ID (`add` at 0x24, `addi a0` at 0x30)
-   needs the value a `lw` just read and waits 3 cycles (load-use stall). After the `jalr` at
-   0x3c the PC runs on to 0x4c, then jumps to 0: the jump is resolved in EX2, so the 4
-   wrong-path instructions behind it are flushed. One pass takes 26 clocks.
-3. SW15–14 = 00: one clock per BTNC press, to walk through it slowly. SW3–0 = D, SW4 up shows the
-   PC on the 7-segment in hex; SW3–0 = 1 the number of instructions committed.
-
-`make boardsim PROG=lab_addition LAB=1` simulates exactly this build (PC after each press on the
-`LAB` line).
-
 ## Part 2: board (about 5 minutes)
 
 Set-up: USB, power on; Vivado Hardware Manager → Open Target → Auto Connect →
-Program Device → `build/fpga/riscv8_demo.bit`. All switches down, press CPU_RESETN.
+Program Device → `bitstreams/bsort.bit`. All switches down, press CPU_RESETN.
 
 | Control | Function |
 |---|---|
@@ -71,7 +48,7 @@ Program Device → `build/fpga/riscv8_demo.bit`. All switches down, press CPU_RE
 
 ## Part 3: accelerator on the board (about 2 minutes)
 
-Set-up: Program Device → `build/fpga/riscv8_sa.bit` (`make bitstream-sa`). Press CPU_RESETN.
+Set-up: Program Device → `bitstreams/matmul.bit` (`make bit-matmul`). Press CPU_RESETN.
 SW15 up (full speed), SW4 up (hex).
 
 1. SW3–0 = E: the display shows `0000600D`. "The program multiplied 46 matrices in the array
