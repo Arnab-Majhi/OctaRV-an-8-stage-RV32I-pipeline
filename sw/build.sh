@@ -52,19 +52,6 @@ for f in "$SW"/tests/*.S; do
     finish "$n" "$OUT/$n/prog.elf" "-j .text" "-j .data"
 done
 
-# sw/board/*.hex : instruction hex files given ready-made (the lab's board demo
-# program); data memory starts as zeros
-echo "board (given hex):"
-for f in "$SW"/board/*.hex; do
-    n=$(basename "$f" .hex); d="$OUT/$n"; mkdir -p "$d"
-    cp "$f" "$d/imem.hex"
-    : > "$d/dmem.bin"; sh "$SW/bin2hex.sh" "$d/dmem.bin" "$d/dmem.hex" $WORDS
-    # listing: hex words -> little-endian bytes -> objdump
-    awk '{ w = $1; print substr(w,7,2) substr(w,5,2) substr(w,3,2) substr(w,1,2) }' "$f" | xxd -r -p > "$d/imem.bin"
-    $OBJDUMP -D -b binary -m riscv:rv32 -M no-aliases "$d/imem.bin" > "$d/prog.dis" 2>/dev/null || true
-    printf "  %-12s %5d instr (given)\n" "$n" "$(grep -cv '^0\{8\}' "$f")"
-done
-
 # sw/accel/*.c : programs that use the systolic accelerator, kept apart from
 # build/progs because they only run on configurations with SA_EN=1 (make accel)
 echo "accelerator programs:"

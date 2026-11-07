@@ -12,14 +12,15 @@ SHELL := bash
 CFG   ?= r3
 PROG  ?= bsort
 LINES ?= 40
+# board builds: MEM=1 caches + slow memory, MEM=0 1-cycle on-chip memory
+MEM   ?= 1
 
 # program names (same as build/progs/<name>)
 LEGACY  := code_addition code_negative code_sort fibonacci xor_test
 BENCH   := bsort crc32 sieve transpose listchase fibrec bsearch
 TESTS   := hazards byteload isa_selfcheck nohazard btb_alias
 ACCEL   := matmul matmul_hw matmul_sw
-BOARD   := lab_addition
-PROGRAMS := $(LEGACY) $(BENCH) $(TESTS) $(BOARD)
+PROGRAMS := $(LEGACY) $(BENCH) $(TESTS)
 
 # generics of each configuration (same as sim/run_sim.sh)
 GEN_r2 := BP_EN=0,MEM_MODE=0
@@ -39,7 +40,7 @@ SWEEP_PROGS ?= $(BENCH)
 VIVADO_BIN := /c/AMDDesignTools/2025.2/Vivado/bin
 
 .PHONY: help programs sim unit units units-sweep sweep boardsim all-progs addition sort negative fibonacci xor \
-        $(PROGRAMS) trace regress base3 compare timing stage-paths bitstream bitstream-lab bitstream-sa board-ui accel accel-regress $(ACCEL) tables clean fuzz fuzz3 check coverage
+        $(PROGRAMS) trace regress base3 compare timing stage-paths bitstream bitstream-sa board-ui accel accel-regress $(ACCEL) tables clean fuzz fuzz3 check coverage
 
 help:
 	@echo "Programs (run on CFG=$(CFG), every instruction checked against the reference model):"
@@ -67,14 +68,15 @@ help:
 	@echo "  make boardsim        board top level (clock gate, step mode) with PROG, checked against the reference model"
 	@echo "  make timing CFGS=\"r1 r3\"   Vivado Fmax/area (slow; writes results/timing_results.csv)"
 	@echo "  make stage-paths CFG=r3     slowest path ending in each stage (after make timing)"
-	@echo "  make bitstream PROG=bsort  Nexys A7 bitstream -> build/fpga/riscv8_demo.bit"
-	@echo "  make bitstream-lab   lab-style demo (lab program, PC on LEDs, 1 Hz) -> build/fpga/riscv8_lab.bit"
+	@echo "  make bitstream PROG=addition   Nexys A7 bitstream for any program -> bitstreams/addition.bit"
+	@echo "  make bit-addition    the same, shorter: bit-bsort, bit-bsearch, bit-matmul (accelerator added) ..."
+	@echo "                       MEM=0: 1-cycle on-chip memory -> bitstreams/<name>_mem0.bit"
+	@echo "  make bitstream-sa    = make bitstream PROG=matmul (accelerator board demo)"
+	@echo "  make board-ui        window to program the Nexys A7 and show the switch settings"
 	@echo "  make accel           systolic accelerator programs on s3..s6 (r3..r6 + accelerator)"
 	@echo "  make accel-regress   all normal programs with the accelerator present (s3, s6)"
-	@echo "  make bitstream-sa    accelerator board demo -> build/fpga/riscv8_sa.bit"
-	@echo "  make boardsim PROG=matmul SA=1   simulate that build"
-	@echo "  make board-ui        window to program the Nexys A7 and show the switch settings"
-	@echo "  make boardsim PROG=lab_addition LAB=1   simulate that lab-style build"
+	@echo "  make boardsim PROG=matmul SA=1   board top level with the accelerator"
+	@echo "  make boardsim PROG=code_addition MEM=0   board top level with 1-cycle on-chip memory"
 	@echo "  make tables          rebuild results/RESULTS.md from the CSV files"
 	@echo "  make clean           delete simulation outputs (keeps programs and the bitstream)"
 
@@ -176,7 +178,7 @@ coverage:
 boardsim:
 	@mkdir -p build/simboard && cd build/simboard && P=../progs/$(PROG); [ -d "$$P" ] || P=../progs_sa/$(PROG); cp "$$P/imem.hex" "$$P/dmem.hex" . && \
 	  export PATH="$$PATH:$(VIVADO_BIN)" && \
-	  xvlog $(if $(LAB),-d LAB_MEM) $(if $(SA),-d SA_ON) -i ../../rtl -i ../../sim ../../rtl/*.v ../../fpga/top_nexys.v ../../sim/tb_nexys.v \
+	  xvlog $(if $(filter 0,$(MEM)),-d MEM0) $(if $(SA),-d SA_ON) -i ../../rtl -i ../../sim ../../rtl/*.v ../../fpga/top_nexys.v ../../sim/tb_nexys.v \
 	    $(VIVADO_BIN)/../data/verilog/src/glbl.v > xvlog.out 2>&1 || { cat xvlog.out; exit 1; } ; \
 	  xelab -L unisims_ver tb_nexys glbl -s snapb > xelab.out 2>&1 || { cat xelab.out; exit 1; } ; \
 	  xsim snapb -R | grep -E "FULL|STEP|LAB|MISMATCH|ERROR"
@@ -194,18 +196,25 @@ stage-paths:
 	   -source ../../../timing/stage_paths.tcl -tclargs routed.dcp > stage_paths.out 2>&1 || { tail -20 stage_paths.out; exit 1; }
 	@cat build/timing/$(CFG)/stage_paths.rpt
 
+# Board bitstream for any program, named after the program, in bitstreams/ (not in git):
+#   make bitstream PROG=addition   -> bitstreams/addition.bit
+#   make bit-addition              -> the same, shorter (bit-bsort, bit-bsearch, bit-matmul, ...)
+#   MEM=0                          -> 1-cycle on-chip memory instead of caches: <name>_mem0.bit
+# Accelerator programs (sw/accel: matmul, matmul_hw, matmul_sw) get the accelerator automatically.
+# Short names of the course programs work too (addition, sort, negative, xor).
+BITNAME_addition := code_addition
+BITNAME_sort     := code_sort
+BITNAME_negative := code_negative
+BITNAME_xor      := xor_test
 bitstream:
-	bash fpga/build_bitstream.sh $(PROG)
+	bash fpga/build_bitstream.sh "$(or $(BITNAME_$(PROG)),$(PROG))" "$(MEM)" "$(PROG)"
 
-# lab-style board demo: the lab's program, 1-cycle on-chip memory, PC on the LEDs
-LAB_PROG ?= lab_addition
-bitstream-lab:
-	bash fpga/build_bitstream.sh $(LAB_PROG) 0
+bit-%:
+	@$(MAKE) --no-print-directory bitstream PROG=$*
 
-# systolic accelerator board demo: matmul, caches, PASS code on the display
-SA_PROG ?= matmul
+# accelerator board demo (PASS code on the display) = make bitstream PROG=matmul
 bitstream-sa:
-	bash fpga/build_bitstream.sh $(SA_PROG) 1 1
+	@$(MAKE) --no-print-directory bitstream PROG=matmul
 
 # window that programs the board with a chosen bitstream and shows the switch settings
 board-ui:

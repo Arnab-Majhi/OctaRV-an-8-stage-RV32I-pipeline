@@ -5,7 +5,7 @@ multiply instruction, so software needs a shift-and-add loop for every one of th
 products. Register map: `docs/mmio_map.md`.
 
 **Status:** implemented and verified in simulation, timing met at 100 MHz in the board
-build (`build/fpga/riscv8_sa.bit`). Not yet run on the real board.
+build (`bitstreams/matmul.bit`). Not yet run on the real board.
 
 It is switched on with the `soc8` parameter `SA_EN = 1` (default 0). With `SA_EN = 0` the
 design is the same as before, so r2–r6 keep their measured results. Configurations s3, s4,
@@ -106,8 +106,8 @@ make accel                      # matmul, matmul_hw, matmul_sw on s3..s6
 make matmul                     # one program, on s3
 make accel-regress              # all normal programs with the accelerator present
 make boardsim PROG=matmul SA=1  # board top level with the accelerator
-make bitstream-sa               # board build -> build/fpga/riscv8_sa.bit
+make bit-matmul                 # board build -> bitstreams/matmul.bit
 ```
 
-On the board (`build/fpga/riscv8_sa.bit`): SW15 up (full speed), SW4 up (hex), then SW3–0 = E shows
+On the board (`bitstreams/matmul.bit`): SW15 up (full speed), SW4 up (hex), then SW3–0 = E shows
 `0000600D` (PASS; `00000BAD` = FAIL) and SW3–0 = F shows the cycle count (`0000001D` = 29).

@@ -42,7 +42,7 @@ make sweep                    # cache studies: latency 10/50, write-through, 256
 make fuzz N=20 SEED=1         # N random programs x r2..r6 (DENSE=1: dense data dependencies)
 make fuzz3 N=20               # random programs on the 3-stage and the 8-stage: same checksum
 make boardsim                 # board top level (clock gate, step mode), PROG=bsort by default
-make boardsim PROG=lab_addition LAB=1   # the same for the lab-style board build
+make boardsim PROG=code_addition MEM=0 # the same with 1-cycle on-chip memory
 make check                    # units + regress + fuzz N=20: run before every merge
 make coverage                 # which instructions / forwarding cases the tests reach -> build/coverage.md
 make accel                    # systolic accelerator programs on s3..s6
@@ -53,9 +53,10 @@ make boardsim PROG=matmul SA=1   # board top level with the accelerator
 make programs                 # recompile all programs (needs riscv-none-elf-gcc)
 make timing CFGS="r1 r3"      # Vivado Fmax/area (slow; writes results/timing_results.csv)
 make stage-paths CFG=r3       # slowest path ending in each stage (after make timing)
-make bitstream PROG=bsort     # Nexys A7 bitstream -> build/fpga/riscv8_demo.bit
-make bitstream-lab            # lab-style board demo (PC on the LEDs) -> build/fpga/riscv8_lab.bit
-make bitstream-sa             # accelerator board demo -> build/fpga/riscv8_sa.bit
+make bit-addition             # Nexys A7 bitstream for any program -> bitstreams/addition.bit
+make bit-bsort                # -> bitstreams/bsort.bit (same as: make bitstream PROG=bsort)
+make bit-matmul               # accelerator program: accelerator added -> bitstreams/matmul.bit
+make bit-addition MEM=0       # 1-cycle on-chip memory instead of caches -> bitstreams/addition_mem0.bit
 make board-ui                 # window: program the board and show the switch settings
 make tables                   # rebuild results/RESULTS.md from the CSV files
 make clean                    # delete simulation outputs (keeps programs and the bitstream)
@@ -70,7 +71,6 @@ make clean                    # delete simulation outputs (keeps programs and th
 | `sim/unit/` | one self-checking testbench per module + `run_unit.sh` (`make units`) |
 | `sw/` | programs: course programs, benchmarks, directed tests, build script |
 | `sw/fuzz/` | random program generator `gen_fuzz.py` (run by `sim/run_fuzz.sh`, `make fuzz`) |
-| `sw/board/` | ready-made program for the lab-style board demo |
 | `sw/accel/` | programs that use the systolic accelerator |
 | `demo/` | `terminal_demo.sh`: the terminal demo, step by step |
 | `docs/` | short design notes and study results, one topic per file (see `docs/README.md`) |
@@ -80,6 +80,7 @@ make clean                    # delete simulation outputs (keeps programs and th
 | `tools/` | `board_ui.py`: window to program the board (`make board-ui`) |
 | `results/` | CSV results, regression logs, Vivado reports and `make_tables.sh` (builds `RESULTS.md`) |
 | `build/` | generated files (programs, simulations, Vivado runs); can be deleted |
+| `bitstreams/` | board bitstreams, one per program (`make bit-<program>`); local only (in `.gitignore`) |
 
 ## Design files (`rtl/`)
 
@@ -153,9 +154,9 @@ bash sim/run_sim.sh -c "r3" -p "bsort" # one program, one configuration
 bash sim/run_base3.sh                  # all programs on the 3-stage -> results/base3_results.csv
 bash timing/run_timing.sh              # Vivado Fmax/area for r1..r6 -> results/timing_results.csv
 bash results/make_tables.sh            # result tables -> results/RESULTS.md
-bash fpga/build_bitstream.sh bsort     # board demo -> build/fpga/riscv8_demo.bit
-bash fpga/build_bitstream.sh lab_addition 0   # lab-style board demo -> build/fpga/riscv8_lab.bit
-bash fpga/build_bitstream.sh matmul 1 1       # accelerator board demo -> build/fpga/riscv8_sa.bit
+bash fpga/build_bitstream.sh bsort     # board bitstream -> bitstreams/bsort.bit
+bash fpga/build_bitstream.sh code_addition 0  # 1-cycle on-chip memory -> bitstreams/code_addition_mem0.bit
+bash fpga/build_bitstream.sh matmul    # accelerator program: accelerator added -> bitstreams/matmul.bit
 ```
 
 Results kept in `results/`: `sim_results.csv` (r2-r6), `base3_results.csv`
@@ -163,8 +164,26 @@ Results kept in `results/`: `sim_results.csv` (r2-r6), `base3_results.csv`
 `timing_results.csv`, `timing_reports/<configuration>/` (Vivado reports and
 the Tcl used), `fuzz_results.csv` (random programs), `accel_results.csv`
 (accelerator programs), the regression logs `regress_*.log` and `RESULTS.md`
-(all tables). Ready bitstreams are in `fpga/`: `riscv8_demo.bit` (bsort) and
-`riscv8_lab.bit` (lab-style demo). `make bitstream-sa` builds `riscv8_sa.bit` (accelerator).
+(all tables).
+
+### Board bitstreams
+
+One process for every program: `make bit-<program>` (or `make bitstream PROG=<program>`)
+builds the board design with that program preloaded and saves it as
+`bitstreams/<program>.bit`, named exactly as you typed it (`bit-addition` →
+`addition.bit`, `bit-code_addition` → `code_addition.bit`). Each program keeps its own
+file, so building one never overwrites another.
+
+- **Any program** from `make programs` works: course programs (short names `addition`,
+  `sort`, `negative`, `xor` or the full names), benchmarks, directed tests.
+- **Accelerator programs** (`matmul`, `matmul_hw`, `matmul_sw`) get the systolic
+  accelerator (`SA_EN=1`) automatically; all others are built without it.
+- **Memory:** caches + 25-cycle memory by default; `MEM=0` gives 1-cycle on-chip memory
+  and the name ends in `_mem0`.
+- The timing and size reports are `build/fpga/<name>_timing.rpt` and `<name>_util.rpt`;
+  the build prints the WNS (must not be negative). Each build takes several minutes.
+- `bitstreams/` is in `.gitignore`: bitstreams stay on your PC and are never pushed.
+- `make bitstream-sa` is kept as a shortcut for `make bit-matmul`.
 
 Each simulation prints one line, e.g.
 `RESULT status=PASS cycles=217885 instret=133372 ctrl=40140 mispred=6360 ...`.
@@ -180,7 +199,6 @@ Extra configurations can be given inline:
 | course programs (`legacy/`, compiled at -O0) | code_addition, code_negative, code_sort, fibonacci, xor_test |
 | benchmarks (`bench/`, -O2) | bsort, crc32, sieve, transpose, listchase, fibrec, bsearch |
 | directed tests (`tests/`) | hazards, byteload, isa_selfcheck, nohazard, btb_alias |
-| board program (`board/`) | lab_addition (adds 100 + 2 and repeats; used by the lab-style board demo) |
 | accelerator programs (`accel/`, -O2, need `SA_EN = 1`) | matmul (hardware checked against software), matmul_hw, matmul_sw (one multiplication each, to compare cycles) |
 
 Benchmarks are linked with `start.S` + `link.ld`: code at address 0, data
@@ -205,9 +223,9 @@ The 3-stage baseline has no AUIPC, so `hazards`, `isa_selfcheck`,
 | RGB LD16 | D-cache: green hit, red miss |
 | RGB LD17 | branch: green predicted correctly, red mispredicted |
 
-`riscv8_demo.bit` uses 256 B caches so misses are easy to see.
-`riscv8_lab.bit` uses 1-cycle on-chip memory, so with SW12, SW13 and SW14 up
-the PC on the LEDs moves on every clock tick. `riscv8_sa.bit` runs `matmul`:
+The board design uses 256 B caches so misses are easy to see (`bsort.bit` is the main demo).
+A `_mem0` build (`make bit-<program> MEM=0`) uses 1-cycle on-chip memory, so with
+SW12, SW13 and SW14 up the PC on the LEDs moves on every clock tick. `matmul.bit` runs `matmul`:
 at full speed in hex (SW15, SW4 up), SW3-0 = E shows `0000600D` when the
 accelerator's results equal the software's. Step-by-step instructions are in
 `docs/demo_script.md`.
@@ -220,10 +238,12 @@ opening Vivado:
 ```
 make board-ui                                  # the window
 py -3 tools/board_ui.py --check                # is a board connected? (no programming)
-py -3 tools/board_ui.py --program build/fpga/riscv8_sa.bit   # program one bitstream, no window
+py -3 tools/board_ui.py --program bitstreams/matmul.bit   # program one bitstream, no window
 ```
 
-It lists the bitstreams in `build/fpga/` and `fpga/` (or browse to any `.bit`),
+It lists the bitstreams in `bitstreams/`, `build/fpga/` and `fpga/` (or browse to any `.bit`).
+`bsort.bit` and `matmul.bit` get guided checks; any other program gets the general switch help.
+It
 programs the board through Vivado's hardware manager, and remembers the last
 bitstream in `build/board_ui_last.json`. The board sends nothing back to the
 PC, so the window cannot read the switches or the display: it shows which

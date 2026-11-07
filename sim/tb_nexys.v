@@ -20,8 +20,8 @@ module tb_nexys;
     wire [6:0]  seg;
     wire [7:0]  an;
 
-`ifdef LAB_MEM
-    localparam MM = 0;                       // xvlog -d LAB_MEM: lab demo build (on-chip memory)
+`ifdef MEM0
+    localparam MM = 0;                       // xvlog -d MEM0: 1-cycle on-chip memory build
 `else
     localparam MM = 1;
 `endif
