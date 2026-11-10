@@ -1,0 +1,26 @@
+step=p7 wns=-0.568 fmax=179.6 lut=2684 lutram=1025 ff=1880
+  x_imm                               5.306 ns   3 levels  from IMEM/imem_reg/CLKBWRCLK
+  e_a                                 5.192 ns   5 levels  from x_rs1_reg[2]/C
+  e_b                                 5.033 ns   5 levels  from x_rs2_reg[0]/C
+  y_res                               4.989 ns  11 levels  from g_sub_reg/C
+  x_af3                               4.914 ns   2 levels  from IMEM/imem_reg/CLKBWRCLK
+  x_lui                               4.879 ns   2 levels  from IMEM/imem_reg/CLKBWRCLK
+  y_tgt                               4.871 ns  10 levels  from g_a_reg[5]/C
+  x_jal                               4.861 ns   2 levels  from IMEM/imem_reg/CLKBWRCLK
+  DMEM/rdata                          4.848 ns   5 levels  from y_addr_reg[2]/C
+  x_wr                                4.826 ns   3 levels  from IMEM/imem_reg/CLKBWRCLK
+  g_b                                 4.747 ns   4 levels  from m_rd_reg[0]/C
+  x_st                                4.711 ns   2 levels  from IMEM/imem_reg/CLKBWRCLK
+  g_a                                 4.683 ns   4 levels  from m_rd_reg[0]/C
+  y_taken                             4.681 ns   6 levels  from g_b_reg[1]/C
+  x_sub                               4.584 ns   3 levels  from IMEM/imem_reg/CLKBWRCLK
+  x_rs1                               4.570 ns   4 levels  from y_rd_reg[2]/C
+  x_opi                               4.536 ns   2 levels  from IMEM/imem_reg/CLKBWRCLK
+  IMEM/imem                           4.531 ns   5 levels  from m_rd_reg[0]/C
+  x_rs2                               4.527 ns   4 levels  from y_rd_reg[2]/C
+  x_auipc                             4.511 ns   2 levels  from IMEM/imem_reg/CLKBWRCLK
+  x_ill                               4.495 ns   2 levels  from IMEM/imem_reg/CLKBWRCLK
+  x_use1                              4.494 ns   4 levels  from y_rd_reg[2]/C
+  e_use1                              4.494 ns   4 levels  from y_rd_reg[2]/C
+  x_jalr                              4.484 ns   2 levels  from IMEM/imem_reg/CLKBWRCLK
+  x_ld                                4.462 ns   4 levels  from y_rd_reg[2]/C

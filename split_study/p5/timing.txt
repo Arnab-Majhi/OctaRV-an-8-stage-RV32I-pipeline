@@ -1,0 +1,26 @@
+step=p5 wns=-2.507 fmax=133.2 lut=2659 lutram=1024 ff=1547
+  DMEM/rdata                          7.322 ns   8 levels  from e_a_reg[0]/C
+  x_rs2                               7.254 ns   9 levels  from e_f2_reg[0]/C
+  x_rs1                               7.254 ns   9 levels  from e_f2_reg[0]/C
+  x_rd                                7.254 ns   9 levels  from e_f2_reg[0]/C
+  x_pc                                7.254 ns   9 levels  from e_f2_reg[0]/C
+  x_imm                               7.254 ns   9 levels  from e_f2_reg[0]/C
+  x_af3                               6.966 ns   9 levels  from e_f2_reg[0]/C
+  x_f3                                6.951 ns   9 levels  from e_f2_reg[0]/C
+  x_wr                                6.841 ns   8 levels  from e_f2_reg[0]/C
+  x_use1                              6.841 ns   8 levels  from e_f2_reg[0]/C
+  x_sub                               6.841 ns   8 levels  from e_f2_reg[0]/C
+  x_ld                                6.841 ns   8 levels  from e_f2_reg[0]/C
+  x_jal                               6.841 ns   8 levels  from e_f2_reg[0]/C
+  x_jalr                              6.841 ns   8 levels  from e_f2_reg[0]/C
+  x_auipc                             6.841 ns   8 levels  from e_f2_reg[0]/C
+  IMEM/imem                           6.783 ns   8 levels  from e_f2_reg[0]/C
+  x_use2                              6.778 ns   8 levels  from e_f2_reg[0]/C
+  x_st                                6.778 ns   8 levels  from e_f2_reg[0]/C
+  x_sra                               6.778 ns   8 levels  from e_f2_reg[0]/C
+  x_opi                               6.778 ns   8 levels  from e_f2_reg[0]/C
+  x_lui                               6.778 ns   8 levels  from e_f2_reg[0]/C
+  x_ill                               6.778 ns   8 levels  from e_f2_reg[0]/C
+  x_br                                6.778 ns   8 levels  from e_f2_reg[0]/C
+  f_pc                                6.707 ns   8 levels  from e_f2_reg[0]/C
+  pc_f                                6.699 ns   8 levels  from e_f2_reg[0]/C

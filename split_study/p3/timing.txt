@@ -1,0 +1,26 @@
+step=p3 wns=-5.319 fmax=96.9 lut=2634 lutram=1024 ff=1387
+  DMEM/rdata                         10.266 ns  11 levels  from x_rs1_reg[0]/C
+  pc_f                               10.185 ns  11 levels  from x_rs1_reg[2]/C
+  x_v                                10.161 ns  11 levels  from x_rs1_reg[2]/C
+  f_v                                 9.996 ns  10 levels  from x_rs1_reg[2]/C
+  w_res                               9.955 ns   9 levels  from x_rs1_reg[0]/C
+  regs                                7.962 ns   1 levels  from w_rd_reg[0]/C
+  w_addr                              7.559 ns   7 levels  from x_rs1_reg[0]/C
+  DMEM/dmem                           6.922 ns   1 levels  from w_st_reg/C
+  w_sdata                             6.747 ns   5 levels  from x_rs2_reg[2]/C
+  x_rs1                               6.516 ns   0 levels  from IMEM/imem_reg/CLKBWRCLK
+  x_rs2                               6.357 ns   0 levels  from IMEM/imem_reg/CLKBWRCLK
+  x_br                                6.322 ns   2 levels  from IMEM/imem_reg/CLKBWRCLK
+  x_imm                               6.215 ns   3 levels  from IMEM/imem_reg/CLKBWRCLK
+  x_sub                               6.043 ns   3 levels  from IMEM/imem_reg/CLKBWRCLK
+  x_lui                               6.035 ns   2 levels  from IMEM/imem_reg/CLKBWRCLK
+  x_jal                               5.873 ns   2 levels  from IMEM/imem_reg/CLKBWRCLK
+  x_wr                                5.858 ns   3 levels  from IMEM/imem_reg/CLKBWRCLK
+  w_strb                              5.756 ns   6 levels  from x_rs1_reg[2]/C
+  x_af3                               5.737 ns   2 levels  from IMEM/imem_reg/CLKBWRCLK
+  x_auipc                             5.635 ns   2 levels  from IMEM/imem_reg/CLKBWRCLK
+  x_opi                               5.259 ns   2 levels  from IMEM/imem_reg/CLKBWRCLK
+  x_sra                               5.145 ns   2 levels  from IMEM/imem_reg/CLKBWRCLK
+  x_st                                5.126 ns   2 levels  from IMEM/imem_reg/CLKBWRCLK
+  x_ld                                4.771 ns   2 levels  from IMEM/imem_reg/CLKBWRCLK
+  x_jalr                              4.721 ns   2 levels  from IMEM/imem_reg/CLKBWRCLK
