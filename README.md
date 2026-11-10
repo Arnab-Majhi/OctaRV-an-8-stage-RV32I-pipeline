@@ -258,3 +258,47 @@ PC, so the window cannot read the switches or the display: it shows which
 switches to set and what the display should show, and you can click the
 switches in the window to see what each setting does. Vivado is taken from
 `C:/AMDDesignTools/2025.2/Vivado/bin`; set `VIVADO_BIN` to use another install.
+
+## Comparative study: how many stages? (`split_study/`)
+
+To check how we got from 3 to 8 stages, we repeated the design step by step: start
+from the 3-stage, find its longest stage with Vivado, split that stage in two, check
+the new pipeline against the reference model, time it again, and repeat up to 8.
+Every step is a real pipeline (`split_study/p3` … `p8`): it passes all 17 programs with
+every register write checked, and it is placed and routed with the same part, memories
+and 5 ns constraint as r1. None of the steps has a branch predictor.
+
+| Step | Stages | Split (longest stage of the step before) | Fmax (MHz) | CPI | Time, 7 benchmarks (µs) |
+|---|---|---|---|---|---|
+| p3 | 3 | start: clean copy of the 3-stage | 96.9 | 1.25 | 11,711 |
+| p4 | 4 | EX → register read \| EX | 120.6 | 1.37 | 10,350 |
+| p5 | 5 | + MEM stage (load data registered) | 133.2 | 1.43 | 9,730 |
+| p6 | 6 | EX → EX1 (compute) \| EX2 (branch, memory) | **175.7** | 1.61 | **8,346** |
+| p7 | 7 | EX1 → forwarding \| ALU | 179.6 | 2.13 | 10,761 |
+| p8 | 8 | IF/ID → IF \| ID | 186.9 | 2.25 | 10,947 |
+
+Compared with the full design on the same 7 benchmarks:
+
+| Design | Stages | Branch predictor | Fmax (MHz) | CPI | Time (µs) |
+|---|---|---|---|---|---|
+| p6 | 6 | no | 175.7 | 1.61 | 8,346 |
+| 8-stage, r2 | 8 | no | 172.7 | 1.69 | 8,877 |
+| 8-stage, r3 | 8 | yes (BTB) | 173.0 | 1.29 | 6,759 |
+
+What the study shows:
+
+- Up to 6 stages every split pays: 1.81× the clock of the 3-stage and 29 % less run time.
+- From 6 on, the longest stage is the forwarding mux + ALU. It is a loop (a result goes
+  straight back into the ALU for the next instruction), so cutting it gains only 2 % of
+  clock but adds a stall after every dependent instruction. p7 and p8 have a faster
+  clock but are slower than p6.
+- Without branch prediction, the 6-stage p6 is 6 % faster than our 8-stage (r2): about
+  the same clock, fewer stall cycles.
+
+**Conclusion: by this comparative study we found more improvement with 6 stages than
+with 8.** Simply adding stages stops paying after 6 for this design on this FPGA. Our
+8-stage (r3) is still the fastest design we measured, but its lead over p6 comes mainly
+from the branch predictor, the bypass in ID and the forwarding in EX1, not from the two
+extra stages. p6 resolves branches in EX2 like the 8-stage, so the same predictor
+would very likely help it in the same way; a 6-stage with the BTB was not built.
+Details: `split_study/README.md`.
