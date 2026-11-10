@@ -1,0 +1,26 @@
+step=p8 wns=-0.350 fmax=186.9 lut=2682 lutram=1025 ff=1914
+  e_a                                 5.034 ns   6 levels  from x_rs1_reg[1]/C
+  y_res                               5.021 ns   5 levels  from g_b_reg[4]/C
+  e_b                                 4.955 ns   5 levels  from x_rs2_reg[1]/C
+  y_tgt                               4.947 ns   9 levels  from g_a_reg[9]/C
+  g_b                                 4.818 ns   4 levels  from e_rs2_reg[2]/C
+  DMEM/rdata                          4.768 ns   5 levels  from y_addr_reg[3]/C
+  IMEM/imem                           4.700 ns   5 levels  from e_rs2_reg[0]/C
+  y_taken                             4.696 ns   7 levels  from g_a_reg[3]/C
+  g_a                                 4.589 ns   4 levels  from w_rd_reg[2]/C
+  regs                                4.537 ns   0 levels  from w_val_reg[27]/C
+  x_rs1                               4.335 ns   4 levels  from e_rs2_reg[0]/C
+  pc_f                                4.329 ns   9 levels  from y_taken_reg/C
+  DMEM/dmem                           4.326 ns   0 levels  from m_addr_reg[4]/C
+  x_rs2                               4.301 ns   4 levels  from e_rs2_reg[0]/C
+  x_sub                               4.272 ns   3 levels  from IMEM/imem_reg/CLKBWRCLK
+  f_pc                                4.234 ns   4 levels  from e_rs2_reg[0]/C
+  x_pc                                4.227 ns   4 levels  from e_rs2_reg[0]/C
+  i_pc                                4.227 ns   4 levels  from e_rs2_reg[0]/C
+  x_imm                               4.226 ns   2 levels  from IMEM/imem_reg/CLKBWRCLK
+  e_imm                               4.185 ns   4 levels  from e_rs2_reg[0]/C
+  i_v                                 4.180 ns   5 levels  from e_rs2_reg[0]/C
+  f_v                                 4.132 ns   4 levels  from e_rs2_reg[0]/C
+  e_rs1                               4.127 ns   4 levels  from e_rs2_reg[0]/C
+  e_af3                               4.127 ns   4 levels  from e_rs2_reg[0]/C
+  x_rd                                4.108 ns   4 levels  from e_rs2_reg[0]/C
